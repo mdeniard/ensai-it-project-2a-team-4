@@ -1,0 +1,30 @@
+meta {
+  name: 11 - Delete the room
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/admin/rooms/{{myRoomId}}?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("room deleted (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Run request 6 first. A room with tickets sold cannot be deleted (409):
+  its sales must stay in the accounting. Its screenings are deleted with it.
+}

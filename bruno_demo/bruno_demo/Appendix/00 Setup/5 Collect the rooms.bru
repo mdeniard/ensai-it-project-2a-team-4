@@ -1,0 +1,33 @@
+meta {
+  name: 5 - Collect the rooms
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/rooms/
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.length > 0) {
+    bru.setEnvVar("roomId", res.body[0].id);
+    bru.setEnvVar("roomNumber", res.body[0].room_number);
+  }
+}
+
+tests {
+  test("rooms listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("every room has a number and a capacity", function () {
+    expect(res.body.every((r) => r.room_number && r.capacity)).to.be.true;
+  });
+}
+
+docs {
+  Stores roomId (database id) and roomNumber (the number shown in the theater) of the first room.
+  The seed data has rooms 1 to 6.
+}

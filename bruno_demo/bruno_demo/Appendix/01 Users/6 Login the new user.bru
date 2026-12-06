@@ -1,0 +1,32 @@
+meta {
+  name: 6 - Login the new user
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username={{lifecycleUsername}}&password=lifecycle_26
+  body: none
+  auth: none
+}
+
+params:query {
+  username: {{lifecycleUsername}}
+  password: lifecycle_26
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("lifecycleToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Run request 5 first. A user can log in as soon as he is registered.
+}

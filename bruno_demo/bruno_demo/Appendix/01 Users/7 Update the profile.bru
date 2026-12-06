@@ -1,0 +1,40 @@
+meta {
+  name: 7 - Update the profile
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/users/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{lifecycleToken}}
+}
+
+body:json {
+  {
+    "username": "{{lifecycleUsername}}",
+    "email": "{{lifecycleUsername}}@example.com",
+    "first_name": "Lia",
+    "last_name": "Cycle-Updated"
+  }
+}
+
+tests {
+  test("profile updated (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the response keeps the id and the username", function () {
+    expect(res.body.id).to.be.a("number");
+    expect(res.body.username).to.equal(bru.getEnvVar("lifecycleUsername"));
+  });
+}
+
+docs {
+  Run requests 5 and 6 first.
+  Note: the response only contains the public fields of a user (id and username):
+  the names are updated in the database, but they are never sent back by the API.
+}

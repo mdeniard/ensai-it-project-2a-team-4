@@ -1,0 +1,33 @@
+meta {
+  name: 11 - Login the throwaway customer (200)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username={{freshUsername}}&password=throwaway_26
+  body: none
+  auth: none
+}
+
+params:query {
+  username: {{freshUsername}}
+  password: throwaway_26
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("freshToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Run request 10 first. The token is stored in "freshToken" and used by
+  requests 12 and 13.
+}

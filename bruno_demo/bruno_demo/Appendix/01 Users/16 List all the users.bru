@@ -1,0 +1,34 @@
+meta {
+  name: 16 - List all the users
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/admin/users/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("users listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+  test("the three users of the seed data are there", function () {
+    expect(res.body.length).to.be.at.least(3);
+    const names = res.body.map((u) => u.username);
+    expect(names).to.include("admin");
+    expect(names).to.include("john");
+    expect(names).to.include("mary");
+  });
+}
+
+docs {
+  Administrators only: list of all the users (id and username only).
+  The login at the top of this folder provides the admin token.
+}

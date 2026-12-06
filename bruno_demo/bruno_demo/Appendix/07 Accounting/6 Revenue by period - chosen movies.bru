@@ -1,0 +1,46 @@
+meta {
+  name: 6 - Revenue by period - chosen movies
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/period?start_from=2026-11-01T00:00:00&end_at=2026-11-05T00:00:00&movies={{movieId}}&movies={{reviewMovieId}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: 2026-11-01T00:00:00
+  end_at: 2026-11-05T00:00:00
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+tests {
+  test("accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("one row for each movie asked", function () {
+    expect(res.body.length).to.equal(2);
+  });
+}
+
+docs {
+  Repeat the movies parameter for each movie to include (in the URL:
+  &movies=8&movies=4 - do not add it in the params:query block, Bruno keeps
+  only the last value of a duplicated name).
+  The seed data has 4 tickets of Godzilla reserved between Nov 1st and Nov 5th
+  (29.20 euros); Whalefall has none in this period, so its row is zero.
+}

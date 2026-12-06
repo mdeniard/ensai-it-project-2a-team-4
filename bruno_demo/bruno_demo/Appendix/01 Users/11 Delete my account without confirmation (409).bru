@@ -1,0 +1,34 @@
+meta {
+  name: 11 - Delete my account without confirmation (409)
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/users/me?confirm=false
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: false
+}
+
+auth:bearer {
+  token: {{lifecycleToken}}
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail asks for a confirmation", function () {
+    expect(res.body.detail).to.contain("confirm");
+  });
+}
+
+docs {
+  Run requests 5, 6 and 10 first. Every destructive route refuses to act without
+  confirm=true: it is too easy to delete the wrong thing.
+  Run request 12 just after (with confirm=true): the account is deleted (204).
+}

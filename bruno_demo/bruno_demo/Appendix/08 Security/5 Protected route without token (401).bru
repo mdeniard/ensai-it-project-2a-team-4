@@ -1,0 +1,31 @@
+meta {
+  name: 5 - Protected route without token (401)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/users/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("refused with a 401", function () {
+    expect(res.status).to.equal(401);
+  });
+  test("the detail explains why", function () {
+    expect(res.body.detail).to.equal("Not authenticated");
+  });
+}
+
+docs {
+  A protected route without token is refused: nobody can read the data of another user.
+  The API answers 401 (not 403!) when no credentials are presented at all, and the
+  WWW-Authenticate header tells the client how to authenticate (Bearer).
+  Once a token IS presented but is wrong, the API uses 403 instead:
+  - a fake JWT (request 6) -> 403 "Error decoding token"
+  - an expired JWT         -> 403 "Expired token"
+  So: 401 = "you did not show any credentials", 403 = "you showed credentials that
+  are invalid, expired or not sufficient".
+}

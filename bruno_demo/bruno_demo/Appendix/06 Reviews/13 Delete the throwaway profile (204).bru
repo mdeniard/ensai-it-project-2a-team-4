@@ -1,0 +1,30 @@
+meta {
+  name: 13 - Delete the throwaway profile (204)
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/users/me?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{freshToken}}
+}
+
+tests {
+  test("profile deleted (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Run requests 10 and 11 first. Deletes the throwaway customer of request 10,
+  so the block 15-18 leaves no trace in the database.
+}

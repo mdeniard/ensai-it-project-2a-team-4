@@ -1,0 +1,35 @@
+meta {
+  name: 14 - Register a duplicate username (409)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/users/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "john",
+    "email": "john@example.com",
+    "password": "whatever_26",
+    "first_name": "Not",
+    "last_name": "John"
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the username or the email is already in use", function () {
+    expect(res.body.detail).to.equal("Username or email already in use");
+  });
+}
+
+docs {
+  Both the username and the email are unique in the database (a database constraint,
+  checked before the user is saved).
+}

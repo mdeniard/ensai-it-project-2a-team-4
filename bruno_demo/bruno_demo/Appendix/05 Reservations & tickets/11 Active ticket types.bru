@@ -1,0 +1,27 @@
+meta {
+  name: 11 - Active ticket types
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/ticket-types/
+  body: none
+  auth: none
+}
+
+tests {
+  test("ticket types listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("only the active types are listed", function () {
+    expect(res.body.every((t) => t.active === true)).to.be.true;
+  });
+}
+
+docs {
+  The ticket types a customer can book (id, name, price multiplier).
+  Only the active types are shown: to stop selling a type, an admin sets it inactive (see 05).
+  The price paid = base price of the screening x price multiplier.
+}

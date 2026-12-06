@@ -1,0 +1,34 @@
+meta {
+  name: 2 - Login admin
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username=admin&password=admin%2326
+  body: none
+  auth: none
+}
+
+params:query {
+  username: admin
+  password: admin%2326
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("adminToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+Makes this folder runnable on its own (tokens last 10 minutes).
+Needed by the moderation requests (15).
+Password is admin#26 (written %23 in the URL).
+}

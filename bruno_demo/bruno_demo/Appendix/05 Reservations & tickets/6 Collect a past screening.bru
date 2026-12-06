@@ -1,0 +1,43 @@
+meta {
+  name: 6 - Collect a past screening
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/reservations/{{seedReservationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: John's first reservation in the seed data
+  if (!bru.getEnvVar("seedReservationId")) {
+    bru.setEnvVar("seedReservationId", 1);
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("pastScreeningId", res.body.screening_id);
+  }
+}
+
+tests {
+  test("reservation found (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("it references a screening", function () {
+    expect(res.body.screening_id).to.be.a("number");
+  });
+}
+
+docs {
+  Stores pastScreeningId. In the seed data, all the reservations of John are in
+  the past (October and November 2026), so this screening has already started.
+  Request 10 tries to book it.
+}

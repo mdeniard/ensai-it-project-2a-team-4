@@ -1,0 +1,32 @@
+meta {
+  name: 2 - Movie by id
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/movies/{{movieId}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // Fallback if 00 Setup (or Demo 3) was not run: Godzilla is id 8 in the seed data
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+tests {
+  test("movie found (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the movie has a title and a TMDB id", function () {
+    expect(res.body.title).to.be.a("string");
+    expect(res.body.tmdb_id).to.be.a("number");
+  });
+}
+
+docs {
+  The public details of one movie (title, description, duration, release date, rating, poster).
+}

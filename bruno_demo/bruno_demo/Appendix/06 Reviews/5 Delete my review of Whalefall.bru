@@ -1,0 +1,33 @@
+meta {
+  name: 5 - Delete my review of Whalefall
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/reviews/movies/{{reviewMovieId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: Whalefall is id 4 in the seed data
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+tests {
+  test("review deleted (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  John has a seeded review of Whalefall (he saw it in October).
+  Run request 6 just after: John re-writes his review, so the seed state is restored.
+}

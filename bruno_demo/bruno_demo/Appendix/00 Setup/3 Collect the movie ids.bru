@@ -1,0 +1,41 @@
+meta {
+  name: 3 - Collect the movie ids
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/movies/
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200) {
+    // The movie we demo with: "Godzilla Minus Zero" (seed data)
+    const godzilla = res.body.find((m) => m.tmdb_id === 1381071) || res.body[0];
+    bru.setEnvVar("movieId", godzilla.id);
+    bru.setEnvVar("movieTitle", godzilla.title);
+    // A movie with seeded reviews, seen by John in the past (used by 06 Reviews)
+    const whalefall = res.body.find((m) => m.tmdb_id === 1255833);
+    if (whalefall) {
+      bru.setEnvVar("reviewMovieId", whalefall.id);
+    }
+  }
+}
+
+tests {
+  test("movies listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("Godzilla Minus Zero is in the catalogue", function () {
+    expect(res.body.some((m) => m.tmdb_id === 1381071)).to.be.true;
+  });
+}
+
+docs {
+  Stores movieId (Godzilla Minus Zero) and reviewMovieId (Whalefall) in the environment,
+  so that the other requests do not need to know the ids.
+  The seed data is restored by a database reset.
+}

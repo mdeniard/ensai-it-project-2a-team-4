@@ -1,0 +1,31 @@
+meta {
+  name: 3 - My profile
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/users/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("profile found (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("it is John's profile", function () {
+    expect(res.body.username).to.equal("john");
+    expect(res.body.id).to.be.a("number");
+  });
+}
+
+docs {
+  The public data of the logged-in user (id and username only:
+  the password and the email are never sent in a response).
+  The login at the top of this folder provides the token.
+}

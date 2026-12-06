@@ -1,0 +1,29 @@
+meta {
+  name: 4 - Login with an unknown user (401)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username=noreply&password=whatever_26
+  body: none
+  auth: none
+}
+
+params:query {
+  username: noreply
+  password: whatever_26
+}
+
+tests {
+  test("refused with a 401", function () {
+    expect(res.status).to.equal(401);
+  });
+  test("the detail says the username is unknown", function () {
+    expect(res.body.detail).to.equal("Unknown username");
+  });
+}
+
+docs {
+  The username does not exist: 401 with a different detail than a wrong password.
+}

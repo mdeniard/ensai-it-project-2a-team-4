@@ -1,0 +1,32 @@
+meta {
+  name: 1 - Register a user
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/users/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{newUsername}}",
+    "email": "{{newUsername}}@example.com",
+    "password": "demo_pass_26",
+    "first_name": "Demo",
+    "last_name": "User"
+  }
+}
+
+script:pre-request {
+  // A new username each run, so the demo can be replayed
+  bru.setEnvVar("newUsername", "demo" + Date.now());
+}
+
+tests {
+  test("user created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+}

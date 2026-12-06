@@ -1,0 +1,29 @@
+meta {
+  name: 6 - Protected route with a fake token (403)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/users/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: not.a.valid.token
+}
+
+tests {
+  test("refused with a 403", function () {
+    expect(res.status).to.equal(403);
+  });
+  test("the token is not valid", function () {
+    expect(res.body.detail).to.equal("Error decoding token");
+  });
+}
+
+docs {
+  A token that is not a valid JWT is refused (an expired one gives "Expired token").
+  The token is signed by the server, it cannot be forged by the client.
+}

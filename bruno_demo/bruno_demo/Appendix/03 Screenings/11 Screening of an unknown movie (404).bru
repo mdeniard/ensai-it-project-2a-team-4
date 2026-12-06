@@ -1,0 +1,47 @@
+meta {
+  name: 11 - Screening of an unknown movie (404)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/admin/screenings/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+  const d = new Date(Date.now() + 24 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  bru.setEnvVar("demoScrStart", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T20:00:00`);
+}
+
+body:json {
+  {
+    "movie_id": 999999,
+    "room_id": 1,
+    "start_time": "{{demoScrStart}}",
+    "base_price": 9.5
+  }
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the movie does not exist", function () {
+    expect(res.body.detail).to.contain("not found");
+  });
+}
+
+docs {
+  The movie must exist in our database (imported from TMDB or created by hand,
+  see 02 Movies). The other fields are valid here.
+}

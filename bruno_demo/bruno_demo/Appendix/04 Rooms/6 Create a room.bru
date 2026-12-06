@@ -1,0 +1,47 @@
+meta {
+  name: 6 - Create a room
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/admin/rooms/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  // A unique room number each run, so the demo can be replayed
+  bru.setEnvVar("demoRoomNumber", 100 + Math.floor(Math.random() * 1000));
+}
+
+body:json {
+  {
+    "room_number": {{demoRoomNumber}},
+    "capacity": 42
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("myRoomId", res.body.id);
+  }
+}
+
+tests {
+  test("room created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the capacity is the one sent", function () {
+    expect(res.body.capacity).to.equal(42);
+  });
+}
+
+docs {
+  The room number must be unique and the capacity must be greater than 0 (otherwise 409).
+  Requests 4 and 5 update and delete this room, so the demo can be replayed.
+}

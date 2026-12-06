@@ -1,0 +1,34 @@
+meta {
+  name: 3 - Login Mary
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username=mary&password=mary_smith%2626
+  body: none
+  auth: none
+}
+
+params:query {
+  username: mary
+  password: mary_smith%2626
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("maryToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+Mary is the third account of the seed data.
+Used by request 7 to show that a customer only sees his own reservations.
+Password is mary_smith&26 (written %26 in the URL).
+}

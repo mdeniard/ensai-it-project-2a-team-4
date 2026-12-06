@@ -1,0 +1,34 @@
+meta {
+  name: 7 - Mary reads a reservation of John (404)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/reservations/{{seedReservationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{maryToken}}
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: John's first reservation in the seed data
+  if (!bru.getEnvVar("seedReservationId")) {
+    bru.setEnvVar("seedReservationId", 1);
+  }
+}
+
+tests {
+  test("answered as not found (404)", function () {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  Run requests 1 and 3 first. A customer only sees his own reservations:
+  the reservations of John are answered as not found for Mary (404, not 403,
+  so that the existence of a reservation is not leaked).
+}

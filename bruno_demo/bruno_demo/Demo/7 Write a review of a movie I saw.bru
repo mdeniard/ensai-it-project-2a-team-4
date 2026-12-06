@@ -1,0 +1,54 @@
+meta {
+  name: 7 - Write a review of a movie I saw
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/reviews/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Godzilla: in the seed data, John booked a screening of it on Nov 5th, which is over.
+  // So he has seen the movie and can review it (he has no review of it in the seed data).
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{movieId}},
+    "rating": 9,
+    "comment": "A great way to see the monster in a new light."
+  }
+}
+
+tests {
+  test("review created (201) - or already reviewed on a re-run (409)", function () {
+    expect([201, 409]).to.include(res.status);
+  });
+  test("on 201 the review is saved with its id, its movie and its rating", function () {
+    if (res.status === 201) {
+      expect(res.body.id).to.be.a("number");
+      expect(res.body.movie_id).to.equal(Number(bru.getEnvVar("movieId")));
+      expect(res.body.rating).to.equal(9);
+    }
+  });
+}
+
+docs {
+  The rule: a customer can only review a movie he has seen, meaning he has a reservation
+  for a screening of the movie that is already over (in the seed data, John saw Godzilla
+  on Nov 5th). One review per customer and per movie, rating from 1 to 10.
+  201 the first time; on a re-run the review already exists -> 409.
+  To see the 201 again: reset the database, or as an admin delete the review first
+  (DELETE /admin/reviews/{review_id}?confirm=true, the review id appears in
+  GET /reviews/movies/8 - the moderation pair of 05 shows the same route).
+}

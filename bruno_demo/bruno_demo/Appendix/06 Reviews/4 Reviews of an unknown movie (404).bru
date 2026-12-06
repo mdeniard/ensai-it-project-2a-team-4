@@ -1,0 +1,21 @@
+meta {
+  name: 4 - Reviews of an unknown movie (404)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/reviews/movies/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  A movie that is not in the database has no reviews to list: 404 (not an empty list).
+}

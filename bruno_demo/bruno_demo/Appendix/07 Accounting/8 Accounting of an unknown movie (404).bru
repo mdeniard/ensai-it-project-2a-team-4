@@ -1,0 +1,29 @@
+meta {
+  name: 8 - Accounting of an unknown movie (404)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/999999
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the movie does not exist", function () {
+    expect(res.body.detail).to.equal("Movie not found");
+  });
+}
+
+docs {
+  The accounting of a movie that does not exist in the database.
+  The same check is done on the /details and /period routes.
+}

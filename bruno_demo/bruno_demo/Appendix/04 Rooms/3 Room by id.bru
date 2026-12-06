@@ -1,0 +1,33 @@
+meta {
+  name: 3 - Room by id
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/rooms/{{roomId}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: room 1 in the seed data
+  if (!bru.getEnvVar("roomId")) {
+    bru.setEnvVar("roomId", 1);
+  }
+}
+
+tests {
+  test("room found (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the room has a number and a capacity", function () {
+    expect(res.body.room_number).to.be.a("number");
+    expect(res.body.capacity).to.be.a("number");
+  });
+}
+
+docs {
+  The id here is the database id (1 to 6 in the seed data), not the room number:
+  the public schedule route uses the number, this route uses the id.
+}

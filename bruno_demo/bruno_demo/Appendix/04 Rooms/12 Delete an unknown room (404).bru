@@ -1,0 +1,32 @@
+meta {
+  name: 12 - Delete an unknown room (404)
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{baseUrl}}/admin/rooms/999999?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the room does not exist", function () {
+    expect(res.body.detail).to.contain("not found");
+  });
+}
+
+docs {
+  The room does not exist in the database.
+}

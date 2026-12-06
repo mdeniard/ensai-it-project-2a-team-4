@@ -1,0 +1,62 @@
+meta {
+  name: 7 - Create a screening
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/admin/screenings/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+  // A slot that is never booked in the seed data: 23:30
+  // (the latest screening of the seed data ends at 23:16)
+  const offset = 1 + Math.floor(Math.random() * 13);
+  const d = new Date(Date.now() + offset * 24 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  bru.setEnvVar("demoScreeningStart", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T23:30:00`);
+  bru.setEnvVar("demoScreeningRoomId", String(1 + Math.floor(Math.random() * 6)));
+}
+
+body:json {
+  {
+    "movie_id": {{movieId}},
+    "room_id": {{demoScreeningRoomId}},
+    "start_time": "{{demoScreeningStart}}",
+    "base_price": 12.5
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("myScreeningId", res.body.id);
+  }
+}
+
+tests {
+  test("screening created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the end time is computed by the server", function () {
+    expect(res.body.end_time).to.be.a("string");
+  });
+}
+
+docs {
+  The end time is computed by the server: start time + duration of the movie + 20 minutes.
+  A start time without time zone is read as Paris time.
+  Refused (409) if the screening starts in the past, if the room is already booked on this
+  time slot, or if the base price is not positive.
+  The room and the day are picked at random: if a 409 happens (another run of this demo picked
+  the same slot), run it again.
+  Request 7 deletes this screening.
+}

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Cinema API - Demo & Appendix",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

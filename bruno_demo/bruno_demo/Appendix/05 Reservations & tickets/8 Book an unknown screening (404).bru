@@ -1,0 +1,36 @@
+meta {
+  name: 8 - Book an unknown screening (404)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": 999999,
+    "ticket_type_id": 1
+  }
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the screening is not found", function () {
+    expect(res.body.detail).to.contain("999999");
+  });
+}
+
+docs {
+  Run request 1 first (for a valid customer token).
+  A screening that does not exist cannot be booked: 404 (the ticket type is checked afterwards).
+}

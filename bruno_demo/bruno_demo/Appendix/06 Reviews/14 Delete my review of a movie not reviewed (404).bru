@@ -1,0 +1,30 @@
+meta {
+  name: 14 - Delete my review of a movie not reviewed (404)
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{baseUrl}}/reviews/movies/1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says John has no review of the movie", function () {
+    expect(res.body.detail).to.contain("no review");
+  });
+}
+
+docs {
+  John has never reviewed Dune (movie id 1): his review does not exist, so the
+  deletion is answered as not found. (In the seed data his reviews are
+  Whalefall, Another Day, Heart of the Beast and Moulin; the demo adds Godzilla.)
+}

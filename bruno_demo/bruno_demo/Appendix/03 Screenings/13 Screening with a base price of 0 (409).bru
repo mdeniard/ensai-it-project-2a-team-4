@@ -1,0 +1,48 @@
+meta {
+  name: 13 - Screening with a base price of 0 (409)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/admin/screenings/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+  const d = new Date(Date.now() + 24 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  bru.setEnvVar("demoScrStart", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T23:30:00`);
+}
+
+body:json {
+  {
+    "movie_id": {{movieId}},
+    "room_id": 1,
+    "start_time": "{{demoScrStart}}",
+    "base_price": 0
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail explains why", function () {
+    expect(res.body.detail).to.contain("base price");
+  });
+}
+
+docs {
+  The base price must be greater than 0 (it is multiplied by the ticket type
+  coefficient when a customer books). The slot is free, the movie and the room
+  exist: only the price is wrong.
+}

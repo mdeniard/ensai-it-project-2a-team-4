@@ -1,0 +1,33 @@
+meta {
+  name: 1 - Login John
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username=john&password=john_johnson%2626
+  body: none
+  auth: none
+}
+
+params:query {
+  username: john
+  password: john_johnson%2626
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("token", res.body.access_token);
+  }
+}
+
+tests {
+  test("login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Needed by the moderation pair at the end of this section (requests 10-11).
+  Password is john_johnson&26 (written %26 in the URL).
+}

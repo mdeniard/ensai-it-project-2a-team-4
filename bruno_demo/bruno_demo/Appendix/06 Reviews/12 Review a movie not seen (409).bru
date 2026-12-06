@@ -1,0 +1,47 @@
+meta {
+  name: 12 - Review a movie not seen (409)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/reviews/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{freshToken}}
+}
+
+script:pre-request {
+  // Godzilla: the throwaway customer has never booked a screening of it
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{movieId}},
+    "rating": 5,
+    "comment": "I did not see it yet!"
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the movie has not been seen", function () {
+    expect(res.body.detail).to.equal("You can only review a movie you have seen");
+  });
+}
+
+docs {
+  A review is only possible for a movie the customer has actually seen:
+  he must have a reservation for a screening of the movie that is already over.
+  (John cannot be used for this case: in the seed data he saw both movies,
+  Godzilla in November 2026 and Whalefall in October 2026.)
+  Run requests 10 and 11 first, request 13 just after (it deletes the user).
+}

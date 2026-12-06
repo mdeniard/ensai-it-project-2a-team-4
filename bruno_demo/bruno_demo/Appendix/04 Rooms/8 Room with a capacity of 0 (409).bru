@@ -1,0 +1,40 @@
+meta {
+  name: 8 - Room with a capacity of 0 (409)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/admin/rooms/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  // A free room number (request 6 uses another one)
+  bru.setEnvVar("demoZeroRoomNumber", 200 + Math.floor(Math.random() * 1000));
+}
+
+body:json {
+  {
+    "room_number": {{demoZeroRoomNumber}},
+    "capacity": 0
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail explains why", function () {
+    expect(res.body.detail).to.contain("capacity");
+  });
+}
+
+docs {
+  A room must have at least one seat.
+}

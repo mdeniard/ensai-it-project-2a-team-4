@@ -1,0 +1,32 @@
+meta {
+  name: 15 - A deactivated ticket type is not offered
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/ticket-types/
+  body: none
+  auth: none
+}
+
+tests {
+  test("ticket types listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+  test("the deactivated type is not in the public list", function () {
+    if (bru.getEnvVar("myTicketTypeId")) {
+      expect(res.body.map((t) => t.id)).to.not.include(Number(bru.getEnvVar("myTicketTypeId")));
+    }
+  });
+  test("the types offered are all active", function () {
+    expect(res.body.every((t) => t.active === true)).to.be.true;
+  });
+}
+
+docs {
+  Run requests 13 and 14 first (create a ticket type, then deactivate it).
+  The public list only offers the active types; the admin list (request 12)
+  still contains the deactivated one.
+}

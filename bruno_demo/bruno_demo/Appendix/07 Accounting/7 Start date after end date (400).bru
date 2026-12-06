@@ -1,0 +1,41 @@
+meta {
+  name: 7 - Start date after end date (400)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/{{movieId}}?start_from=2026-12-01T00:00:00&end_at=2026-11-01T00:00:00
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: 2026-12-01T00:00:00
+  end_at: 2026-11-01T00:00:00
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+tests {
+  test("refused with a 400", function () {
+    expect(res.status).to.equal(400);
+  });
+  test("the detail explains why", function () {
+    expect(res.body.detail).to.contain("start date");
+  });
+}
+
+docs {
+  The period must have a consistent order: start_from before end_at.
+  The movie exists here, so the date check is what is refused.
+  The same check is done on the /details and /period routes.
+}

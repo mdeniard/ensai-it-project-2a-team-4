@@ -1,0 +1,33 @@
+meta {
+  name: 6 - Collect the ticket types
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/ticket-types/
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.length > 0) {
+    const normal = res.body.find((t) => t.name === "Normal") || res.body[0];
+    bru.setEnvVar("normalTicketTypeId", normal.id);
+  }
+}
+
+tests {
+  test("ticket types listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("only the active types are listed", function () {
+    expect(res.body.every((t) => t.active === true)).to.be.true;
+  });
+}
+
+docs {
+  Stores normalTicketTypeId (the "Normal" type, multiplier 1.0).
+  The seed data has Normal (x1.0), Child (x0.6), ENSAI Student (x0.8), ENSAI Staff (x0.9).
+}

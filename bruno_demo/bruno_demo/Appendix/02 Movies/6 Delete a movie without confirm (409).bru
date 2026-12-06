@@ -1,0 +1,34 @@
+meta {
+  name: 6 - Delete a movie without confirm (409)
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/admin/movies/1?confirm=false
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: false
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail asks for a confirmation", function () {
+    expect(res.body.detail).to.contain("confirm");
+  });
+}
+
+docs {
+  Every destructive route (movie, screening, room, ticket type, review, user profile)
+  refuses a deletion without confirm=true: it is too easy to delete the wrong thing.
+  Movie 1 is not touched: the confirmation is checked before the id.
+}

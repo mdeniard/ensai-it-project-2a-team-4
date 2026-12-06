@@ -1,0 +1,32 @@
+meta {
+  name: 8 - Log in as admin
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username=admin&password=admin%2326
+  body: none
+  auth: none
+}
+
+params:query {
+  username: admin
+  password: admin%2326
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("adminToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("admin login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Password is admin#26 (written %23 in the URL).
+}

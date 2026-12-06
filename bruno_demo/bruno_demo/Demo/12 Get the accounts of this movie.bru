@@ -1,0 +1,42 @@
+meta {
+  name: 12 - Get the accounts of this movie
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/{{movieId}}
+  body: none
+  auth: bearer
+}
+
+vars:pre-request {
+  movieId: 1
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("it is the accounting of the demo movie", function () {
+    expect(res.body.movie_id).to.equal(1);
+  });
+  test("the ticket booked in request 5 is already counted", function () {
+    expect(res.body.total_tickets).to.be.at.least(1);
+    expect(Number(res.body.total_revenue)).to.be.above(0);
+  });
+}
+
+docs {
+  Admin route: the total revenue and the total tickets sold for a movie, over all its screenings.
+  The ticket that John booked in request 5 is already in the accounts: the revenue is the price
+  paid at booking time (base price x ticket multiplier), saved at that moment, so a later change
+  of prices does not change the revenue of past sales.
+  For the breakdown screening by screening (the new screening of request 11 appears there,
+  with 0 ticket sold so far), use GET /admin/accounting/movies/1/details
+  (see 07 Accounting).
+}

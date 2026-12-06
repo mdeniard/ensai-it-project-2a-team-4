@@ -1,0 +1,47 @@
+meta {
+  name: 2 - Revenue by movie
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/{{movieId}}?start_from=2026-11-01T00:00:00&end_at=2026-11-05T00:00:00
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: 2026-11-01T00:00:00
+  end_at: 2026-11-05T00:00:00
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+tests {
+  test("accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("it is the accounting of the demo movie", function () {
+    expect(res.body.movie_id).to.equal(Number(bru.getEnvVar("movieId")));
+  });
+  test("tickets were sold in this period", function () {
+    expect(res.body.total_tickets).to.be.at.least(1);
+    expect(Number(res.body.total_revenue)).to.be.above(0);
+  });
+}
+
+docs {
+  Total revenue and total tickets of one movie, over all its screenings.
+  Only the reservations made between the two dates are counted.
+  In the seed data, 4 tickets of Godzilla were reserved between Nov 1st and Nov 5th
+  (two on Nov 2nd, two on Nov 3rd): 8.00 + 4.80 + 6.40 + 10.00 = 29.20 euros.
+  Without start_from/end_at, all the reservations of the movie are counted.
+}

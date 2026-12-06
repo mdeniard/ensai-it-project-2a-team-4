@@ -1,0 +1,53 @@
+meta {
+  name: 4 - Create a movie by hand
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/admin/movies/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  // A unique tmdb_id and title each run, so the demo can be replayed
+  bru.setEnvVar("demoTmdbId", 900000000 + Math.floor(Math.random() * 99999999));
+  bru.setEnvVar("demoMovieTitle", "Demo Movie " + Date.now());
+}
+
+body:json {
+  {
+    "tmdb_id": {{demoTmdbId}},
+    "title": "{{demoMovieTitle}}",
+    "description": "Created by the Bruno demo, deleted by request 4.",
+    "duration": 120,
+    "released_date": "2026-12-05",
+    "rating": 7.5,
+    "poster_url": "https://example.com/demo-poster.jpg"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("myMovieId", res.body.id);
+  }
+}
+
+tests {
+  test("movie created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the tmdb_id is the one sent", function () {
+    expect(res.body.tmdb_id).to.equal(Number(bru.getEnvVar("demoTmdbId")));
+  });
+}
+
+docs {
+  Add a movie by giving all its data by hand (to fetch it from TMDB, use the import route of Demo 9).
+  Requests 4 and 5 update and delete this movie, so the demo can be replayed.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 6 - Show my reservations
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/reservations/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("reservations listed (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the reservation we just booked is there", function () {
+    const ids = res.body.map(r => r.id);
+    expect(ids).to.include(bru.getEnvVar("reservationId"));
+  });
+}

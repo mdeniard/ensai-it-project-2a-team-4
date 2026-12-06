@@ -1,0 +1,30 @@
+meta {
+  name: 18 - Delete the ticket type
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{baseUrl}}/admin/ticket-types/{{myTicketTypeId}}?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("ticket type deleted (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Run request 13 first. A ticket type with tickets sold cannot be deleted (409):
+  set it as not active instead (request 14).
+}

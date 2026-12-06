@@ -1,0 +1,44 @@
+meta {
+  name: 4 - Book a Child ticket (201)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": {{screeningId}},
+    "ticket_type_id": 2
+  }
+}
+
+tests {
+  test("reservation created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the price paid is the base price x 0.6", function () {
+    if (bru.getEnvVar("basePrice")) {
+      const expected = Math.round(Number(bru.getEnvVar("basePrice")) * 0.6 * 100) / 100;
+      expect(Math.round(res.body.price_paid * 100) / 100).to.equal(expected);
+    }
+  });
+}
+
+docs {
+  Child = ticket type id 2, coefficient 0.6 (00 Setup, request 6).
+  The price paid = base price of the screening x coefficient, rounded to the cent.
+  It is stored with the reservation, so that a later change of the prices does
+  not change the revenue of past sales.
+  Run 00 Setup 4 first (it stores screeningId and basePrice).
+  The booking stays in the database: the demo remains replayable and the
+  database can be reset (pdm run python -m src.App.Reset_database).
+}

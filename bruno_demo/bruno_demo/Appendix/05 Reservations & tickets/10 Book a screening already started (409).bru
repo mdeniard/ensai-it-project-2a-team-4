@@ -1,0 +1,37 @@
+meta {
+  name: 10 - Book a screening already started (409)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": {{pastScreeningId}},
+    "ticket_type_id": 1
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the screening already started", function () {
+    expect(res.body.detail).to.contain("already started");
+  });
+}
+
+docs {
+  Run request 6 first (it stores pastScreeningId). A screening that already
+  started cannot be booked: it is not even shown in the public schedule
+  (03 Screenings, request 6), but booking it by id is still refused.
+}

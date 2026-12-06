@@ -1,0 +1,32 @@
+meta {
+  name: 19 - Delete an unknown ticket type (404)
+  type: http
+  seq: 19
+}
+
+delete {
+  url: {{baseUrl}}/admin/ticket-types/999999?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the ticket type does not exist", function () {
+    expect(res.body.detail).to.contain("not found");
+  });
+}
+
+docs {
+  The ticket type does not exist in the database.
+}

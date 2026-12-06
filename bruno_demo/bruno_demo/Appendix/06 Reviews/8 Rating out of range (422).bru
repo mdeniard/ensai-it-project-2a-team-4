@@ -1,0 +1,45 @@
+meta {
+  name: 8 - Rating out of range (422)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/reviews/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Whalefall in the seed data
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{reviewMovieId}},
+    "rating": 11,
+    "comment": "Too high."
+  }
+}
+
+tests {
+  test("refused with a 422", function () {
+    expect(res.status).to.equal(422);
+  });
+  test("the body validation explains why", function () {
+    expect(res.body.detail).to.be.an("array");
+  });
+}
+
+docs {
+  The rating must be between 1 and 10. The body is validated by FastAPI
+  (Pydantic) before reaching the service, so the answer is a 422 with the list
+  of validation errors, unlike the 400 and 409 raised by the services.
+}

@@ -1,0 +1,30 @@
+meta {
+  name: 9 - Delete the screening
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/admin/screenings/{{myScreeningId}}?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("screening deleted (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Run request 7 first. A screening with tickets sold cannot be deleted (409):
+  its sales must stay in the accounting.
+}

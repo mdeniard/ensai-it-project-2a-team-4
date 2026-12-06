@@ -1,0 +1,30 @@
+meta {
+  name: 5 - Room schedule
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/screenings/rooms/{{roomNumber}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: room number 1 in the seed data
+  if (!bru.getEnvVar("roomNumber")) {
+    bru.setEnvVar("roomNumber", 1);
+  }
+}
+
+tests {
+  test("room schedule listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+}
+
+docs {
+  The upcoming screenings of one room, sorted by start time.
+  It uses the room number (1 to 6 in the seed data), not the database id.
+}

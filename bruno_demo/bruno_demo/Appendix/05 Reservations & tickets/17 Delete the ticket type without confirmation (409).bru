@@ -1,0 +1,30 @@
+meta {
+  name: 17 - Delete the ticket type without confirmation (409)
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/admin/ticket-types/{{myTicketTypeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail asks for a confirmation", function () {
+    expect(res.body.detail).to.contain("confirm");
+  });
+}
+
+docs {
+  Run request 13 first. Every destructive route refuses to act without
+  confirm=true. Request 18 deletes the type with confirm=true
+  (it works because no ticket was sold with it: request 16 was refused).
+}

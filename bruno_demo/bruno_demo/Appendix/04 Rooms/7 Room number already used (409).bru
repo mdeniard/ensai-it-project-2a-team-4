@@ -1,0 +1,36 @@
+meta {
+  name: 7 - Room number already used (409)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/admin/rooms/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "room_number": {{demoRoomNumber}},
+    "capacity": 40
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the number is already used", function () {
+    expect(res.body.detail).to.contain("already used");
+  });
+}
+
+docs {
+  Run request 6 first: it creates a room with the number stored in demoRoomNumber.
+  Two rooms cannot have the same number.
+}

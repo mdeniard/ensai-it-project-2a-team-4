@@ -1,0 +1,28 @@
+meta {
+  name: 8 - Admin route without token (401)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/admin/users/
+  body: none
+  auth: none
+}
+
+tests {
+  test("refused with a 401", function () {
+    expect(res.status).to.equal(401);
+  });
+  test("the detail explains why", function () {
+    expect(res.body.detail).to.equal("Not authenticated");
+  });
+}
+
+docs {
+  The admin routes are double protected: a valid token AND the is_admin flag of the user.
+  Without any token the refusal already happens at the first layer (the Bearer check):
+  401 "Not authenticated" - same mechanism as the customer routes (request 5).
+  With a valid token but a non-admin user, the refusal happens at the second layer:
+  403 "Admin privileges required" (request 7).
+}

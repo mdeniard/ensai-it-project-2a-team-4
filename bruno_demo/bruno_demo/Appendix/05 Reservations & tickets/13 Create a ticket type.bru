@@ -1,0 +1,49 @@
+meta {
+  name: 13 - Create a ticket type
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/admin/ticket-types/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  // A unique name each run, so the demo can be replayed
+  bru.setEnvVar("demoTicketName", "Demo ticket " + Date.now());
+}
+
+body:json {
+  {
+    "name": "{{demoTicketName}}",
+    "price_multiplier": 0.75,
+    "active": true
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("myTicketTypeId", res.body.id);
+  }
+}
+
+tests {
+  test("ticket type created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the multiplier is the one sent", function () {
+    expect(Number(res.body.price_multiplier)).to.equal(0.75);
+  });
+}
+
+docs {
+  The price paid by a customer = base price of the screening x price multiplier.
+  The name must be unique and the multiplier greater than 0 (otherwise 409).
+  Requests 8 and 9 update and delete this type, so the demo can be replayed.
+}

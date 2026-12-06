@@ -1,0 +1,52 @@
+meta {
+  name: 6 - Write my review of Whalefall
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/reviews/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{reviewMovieId}},
+    "rating": 9,
+    "comment": "A survival thriller, very effective. Re-reviewed from the demo!"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("johnReviewId", res.body.id);
+  }
+}
+
+tests {
+  test("review created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the rating is the one sent", function () {
+    expect(res.body.rating).to.equal(9);
+  });
+}
+
+docs {
+  Run request 5 first: John deletes his seeded review, so he can write it back (201).
+  A customer can only review a movie he has seen (a reservation for a screening
+  that is already over), and only once per movie: if he tries to review it twice,
+  the second time is refused (409).
+  Stores johnReviewId, used by the moderation request (15).
+}

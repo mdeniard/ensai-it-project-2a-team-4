@@ -1,0 +1,30 @@
+meta {
+  name: 7 - Admin route as a customer (403)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/admin/users/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("refused with a 403", function () {
+    expect(res.status).to.equal(403);
+  });
+  test("the detail says admin privileges are required", function () {
+    expect(res.body.detail).to.equal("Admin privileges required");
+  });
+}
+
+docs {
+  John has a valid token (it is decoded), but he is not an administrator:
+  the same 403 code as a bad token, with a different detail.
+  The customer token comes from the login at the top of this folder.
+}

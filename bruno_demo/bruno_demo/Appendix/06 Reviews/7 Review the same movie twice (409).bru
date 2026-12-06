@@ -1,0 +1,44 @@
+meta {
+  name: 7 - Review the same movie twice (409)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/reviews/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Whalefall in the seed data
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{reviewMovieId}},
+    "rating": 5,
+    "comment": "Second try."
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the movie was already reviewed", function () {
+    expect(res.body.detail).to.contain("already reviewed");
+  });
+}
+
+docs {
+  One review per customer and per movie. John has a review of Whalefall in the
+  seed data (or just wrote it with request 6).
+}

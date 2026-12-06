@@ -1,0 +1,48 @@
+meta {
+  name: 6 - Find a past screening
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/screenings/?movie_id={{movieId}}&day={{pastDay}}
+  body: none
+  auth: none
+}
+
+params:query {
+  movie_id: {{movieId}}
+  day: {{pastDay}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+  // A day in the past: 15 days ago
+  const d = new Date(Date.now() - 15 * 24 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  bru.setEnvVar("pastDay", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+}
+
+tests {
+  test("answered 200 (it is not an error)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+  test("no screening that already started is ever returned", function () {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    expect(res.body.every((s) => String(s.start_time).slice(0, 10) >= today)).to.be.true;
+  });
+}
+
+docs {
+  The "day" filter means "from this day on": a day in the past is replaced by the
+  current moment (the service clamps with start_from = max(now, day)). So asking for
+  a past day never reveals a screening that already started - the list is not empty
+  (it is the same as without the day filter), but every returned screening is in the future.
+  A customer cannot book a screening that has already started
+  (05 Reservations & tickets, request 10).
+}

@@ -1,0 +1,41 @@
+meta {
+  name: 5 - One of my reservations
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/reservations/{{seedReservationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: John's first reservation in the seed data
+  if (!bru.getEnvVar("seedReservationId")) {
+    bru.setEnvVar("seedReservationId", 1);
+  }
+}
+
+tests {
+  test("reservation found (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("it belongs to John", function () {
+    if (bru.getEnvVar("johnId")) {
+      expect(res.body.customer_id).to.equal(Number(bru.getEnvVar("johnId")));
+    }
+  });
+  test("the price paid is stored with the reservation", function () {
+    expect(res.body.price_paid).to.be.a("number").that.is.above(0);
+  });
+}
+
+docs {
+  A customer only sees his own reservations: asking for the id of a reservation
+  of another customer is answered as not found (404).
+}

@@ -1,0 +1,37 @@
+meta {
+  name: 16 - Book with an inactive ticket type (409)
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": {{screeningId}},
+    "ticket_type_id": {{myTicketTypeId}}
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the type is not available", function () {
+    expect(res.body.detail).to.contain("not available");
+  });
+}
+
+docs {
+  Run requests 13 and 14 first (it stores myTicketTypeId, then deactivates it).
+  A deactivated type cannot be booked anymore. The tickets already sold keep
+  the price they were paid (the price is stored with the reservation).
+}

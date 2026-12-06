@@ -1,0 +1,41 @@
+meta {
+  name: 5 - Update the movie
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/admin/movies/{{myMovieId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "tmdb_id": {{demoTmdbId}},
+    "title": "{{demoMovieTitle}} (edited)",
+    "description": "Updated by the Bruno demo.",
+    "duration": 130,
+    "released_date": "2026-12-06",
+    "rating": 8.0,
+    "poster_url": "https://example.com/demo-poster-2.jpg"
+  }
+}
+
+tests {
+  test("movie updated (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the duration is the new one", function () {
+    expect(res.body.duration).to.equal(130);
+  });
+}
+
+docs {
+  Run request 4 first (it stores myMovieId).
+  The movie is updated entirely: every field is given again.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: 9 - Update the room
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/admin/rooms/{{myRoomId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "room_number": {{demoRoomNumber}},
+    "capacity": 50
+  }
+}
+
+tests {
+  test("room updated (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the capacity is the new one", function () {
+    expect(res.body.capacity).to.equal(50);
+  });
+}
+
+docs {
+  Run request 6 first. The room keeps its own number (a room may update to its own number,
+  but two rooms cannot share a number: otherwise 409).
+}

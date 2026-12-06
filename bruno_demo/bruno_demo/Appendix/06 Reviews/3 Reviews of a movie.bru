@@ -1,0 +1,33 @@
+meta {
+  name: 3 - Reviews of a movie
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/reviews/movies/{{reviewMovieId}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // Fallback if 00 Setup was not run: Whalefall is id 4 in the seed data
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+tests {
+  test("reviews listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+  test("Whalefall has reviews in the seed data", function () {
+    expect(res.body.length).to.be.above(0);
+  });
+}
+
+docs {
+  The reviews of a movie (rating from 1 to 10 and an optional comment), the most recent first.
+  Run request 6 and this request again to see the new review of John.
+}

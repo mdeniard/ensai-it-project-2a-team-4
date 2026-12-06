@@ -1,0 +1,32 @@
+meta {
+  name: 12 - All ticket types (admin)
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/admin/ticket-types/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("ticket types listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("every type has a name, a multiplier and an active flag", function () {
+    expect(
+      res.body.every((t) => t.name && t.price_multiplier !== undefined && typeof t.active === "boolean")
+    ).to.be.true;
+  });
+}
+
+docs {
+  Contrary to GET /ticket-types (public), this admin route also shows the inactive types.
+  The seed data has Normal (x1.0), Child (x0.6), ENSAI Student (x0.8), ENSAI Staff (x0.9).
+}

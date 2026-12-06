@@ -1,0 +1,34 @@
+meta {
+  name: 7 - Delete the movie
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/admin/movies/{{myMovieId}}?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("movie deleted (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a confirmation message is sent", function () {
+    expect(res.body.message).to.be.a("string");
+  });
+}
+
+docs {
+  Run request 4 first. A movie with tickets sold cannot be deleted (409):
+  its sales must stay in the accounting. The movie created in request 4 has no ticket sold.
+  Without confirm=true the request is refused (409), see request 6.
+}

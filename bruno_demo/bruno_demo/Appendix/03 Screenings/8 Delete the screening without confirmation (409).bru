@@ -1,0 +1,30 @@
+meta {
+  name: 8 - Delete the screening without confirmation (409)
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/admin/screenings/{{myScreeningId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail asks for a confirmation", function () {
+    expect(res.body.detail).to.contain("confirm");
+  });
+}
+
+docs {
+  Run request 7 first. Every destructive route refuses to act without
+  confirm=true: it is too easy to delete the wrong thing.
+  Request 9 deletes the screening with confirm=true.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: 15 - Moderate - delete John's review
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/admin/reviews/{{johnReviewId}}?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  // John's review of Whalefall (id 1 in the seed data, or the one re-created by 02.5)
+  if (!bru.getEnvVar("johnReviewId")) {
+    bru.setEnvVar("johnReviewId", 1);
+  }
+}
+
+tests {
+  test("review deleted (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  An administrator can delete any review, whoever wrote it (moderation).
+  Run this request with request 16 as a pair: John re-writes his review just after,
+  so the state of the seed data is restored.
+}

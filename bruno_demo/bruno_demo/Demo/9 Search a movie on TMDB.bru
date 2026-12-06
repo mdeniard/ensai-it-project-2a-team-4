@@ -1,0 +1,41 @@
+meta {
+  name: 9 - Search a movie on TMDB
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/admin/movies/search?title=dune part two&year=2024
+  body: none
+  auth: bearer
+}
+
+params:query {
+  title: dune part two
+  year: 2024
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.length > 0) {
+    bru.setEnvVar("tmdbId", res.body[0].tmdb_id);
+    bru.setEnvVar("tmdbTitle", res.body[0].title);
+  }
+}
+
+tests {
+  test("TMDB answers (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a movie was found", function () {
+    expect(res.body.length).to.be.above(0);
+  });
+}
+
+docs {
+  Admin route: an administrator searches TMDB to choose which movie to import.
+  Needs TMDB_API_KEY in your .env.
+}

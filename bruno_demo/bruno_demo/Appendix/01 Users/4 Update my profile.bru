@@ -1,0 +1,43 @@
+meta {
+  name: 4 - Update my profile
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/users/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "username": "john",
+    "email": "john@example.com",
+    "first_name": "Johnny",
+    "last_name": "Johnson"
+  }
+}
+
+tests {
+  test("profile updated (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the response keeps John's id and username", function () {
+    expect(res.body.id).to.be.a("number");
+    expect(res.body.username).to.equal("john");
+  });
+}
+
+docs {
+  Username and email are required (they must stay unique); the names are optional.
+  The username and the email are kept here, so John can still log in afterwards.
+  Note: the response only contains the public fields of a user (id and username):
+  "first_name" and "last_name" are updated in the database, but they are never sent
+  back by the API (a customer's profile never reveals more than the id and the username).
+  So do not expect to see the new first name in the answer of this request.
+}

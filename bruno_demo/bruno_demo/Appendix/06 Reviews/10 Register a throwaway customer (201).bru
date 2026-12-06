@@ -1,0 +1,43 @@
+meta {
+  name: 10 - Register a throwaway customer (201)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/users/
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  // A new username each run, so the demo can be replayed
+  bru.setEnvVar("freshUsername", "throwaway" + Date.now());
+}
+
+body:json {
+  {
+    "username": "{{freshUsername}}",
+    "email": "{{freshUsername}}@example.com",
+    "password": "throwaway_26",
+    "first_name": "Tom",
+    "last_name": "Fresh"
+  }
+}
+
+tests {
+  test("user created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the response has the id and the username", function () {
+    expect(res.body.id).to.be.a("number");
+    expect(res.body.username).to.equal(bru.getEnvVar("freshUsername"));
+  });
+}
+
+docs {
+  A fresh customer with no reservation at all: he cannot have seen any movie,
+  so request 17 (a review of Godzilla) must be refused with a 409.
+  Run this block as a whole: 15 (register) -> 16 (login) -> 17 (refused review)
+  -> 18 (delete the user), so the database is back to its previous state.
+}

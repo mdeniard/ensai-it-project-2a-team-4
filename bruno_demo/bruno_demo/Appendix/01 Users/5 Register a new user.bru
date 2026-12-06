@@ -1,0 +1,41 @@
+meta {
+  name: 5 - Register a new user
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/users/
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  // A new username each run, so the demo can be replayed
+  bru.setEnvVar("lifecycleUsername", "lifecycle" + Date.now());
+}
+
+body:json {
+  {
+    "username": "{{lifecycleUsername}}",
+    "email": "{{lifecycleUsername}}@example.com",
+    "password": "lifecycle_26",
+    "first_name": "Lia",
+    "last_name": "Cycle"
+  }
+}
+
+tests {
+  test("user created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("the response has the id and the username", function () {
+    expect(res.body.id).to.be.a("number");
+    expect(res.body.username).to.equal(bru.getEnvVar("lifecycleUsername"));
+  });
+}
+
+docs {
+  A throwaway user: this section follows its whole life (register, update,
+  change password, delete) and ends with a clean database.
+}

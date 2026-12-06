@@ -1,0 +1,37 @@
+meta {
+  name: 9 - Book with an unknown ticket type (404)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": {{screeningId}},
+    "ticket_type_id": 999999
+  }
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the ticket type does not exist", function () {
+    expect(res.body.detail).to.contain("not found");
+  });
+}
+
+docs {
+  The ticket type must exist in the database (00 Setup, request 6:
+  Normal 1, Child 2, ENSAI Student 3, ENSAI Staff 4 in the seed data).
+  Run 00 Setup 4 first (it stores screeningId).
+}

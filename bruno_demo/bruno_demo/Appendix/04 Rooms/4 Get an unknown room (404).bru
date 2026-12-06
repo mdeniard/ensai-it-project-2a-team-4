@@ -1,0 +1,24 @@
+meta {
+  name: 4 - Get an unknown room (404)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/rooms/9999
+  body: none
+  auth: none
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail gives the id looked for", function () {
+    expect(res.body.detail).to.contain("9999");
+  });
+}
+
+docs {
+  A room that does not exist: 404.
+}

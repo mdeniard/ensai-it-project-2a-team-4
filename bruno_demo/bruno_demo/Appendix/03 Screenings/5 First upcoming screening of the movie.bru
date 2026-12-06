@@ -1,0 +1,39 @@
+meta {
+  name: 5 - First upcoming screening of the movie
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/screenings/?movie_id={{movieId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  movie_id: {{movieId}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+tests {
+  test("screenings listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("the first one is the next screening", function () {
+    if (res.body.length > 1) {
+      expect(res.body[0].start_time <= res.body[1].start_time).to.be.true;
+    }
+  });
+}
+
+docs {
+  The list is sorted by start time: the first item is the next screening of the movie.
+  This is what the app shows to a customer who wants to book
+  (00 Setup, request 4, stores it as screeningId).
+}

@@ -1,0 +1,45 @@
+meta {
+  name: 4 - Revenue by period
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/period?start_from=2026-11-01T00:00:00&end_at=2026-11-05T00:00:00&movies={{movieId}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: 2026-11-01T00:00:00
+  end_at: 2026-11-05T00:00:00
+  movies: {{movieId}}
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+}
+
+tests {
+  test("accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+  test("one row for the movie asked", function () {
+    expect(res.body.length).to.equal(1);
+    expect(res.body[0].movie_id).to.equal(Number(bru.getEnvVar("movieId")));
+    expect(res.body[0].total_tickets).to.be.at.least(1);
+  });
+}
+
+docs {
+  The accounting of several movies over a period.
+  Without the movies parameter, all the movies of the database are included;
+  to add movies, repeat the parameter: &movies=1&movies=2.
+}

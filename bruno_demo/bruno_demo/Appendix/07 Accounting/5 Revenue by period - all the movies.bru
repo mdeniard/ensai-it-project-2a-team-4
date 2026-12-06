@@ -1,0 +1,37 @@
+meta {
+  name: 5 - Revenue by period - all the movies
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/period?start_from=2026-11-01T00:00:00&end_at=2026-11-05T00:00:00
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: 2026-11-01T00:00:00
+  end_at: 2026-11-05T00:00:00
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("each row has a movie, tickets and revenue", function () {
+    expect(
+      res.body.every((r) => r.movie_id && r.total_tickets !== undefined && r.total_revenue !== undefined)
+    ).to.be.true;
+  });
+}
+
+docs {
+  Without the movies parameter, all the movies of the database are included:
+  one row per movie, even the ones with no ticket sold in the period.
+}

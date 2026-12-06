@@ -1,0 +1,31 @@
+meta {
+  name: 13 - Use the token of a deleted account (404)
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/users/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{lifecycleToken}}
+}
+
+tests {
+  test("refused with a 404", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("the detail says the user does not exist", function () {
+    expect(res.body.detail).to.equal("User not found");
+  });
+}
+
+docs {
+  Run requests 5, 6, 10 and 12 first. The JWT of the deleted account is still a valid
+  token (correctly signed, not expired), but the account does not exist in the database
+  anymore: the API checks the user on every request, so a deleted account cannot use
+  its old token.
+}

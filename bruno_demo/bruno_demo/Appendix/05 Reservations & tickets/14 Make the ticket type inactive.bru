@@ -1,0 +1,38 @@
+meta {
+  name: 14 - Make the ticket type inactive
+  type: http
+  seq: 14
+}
+
+put {
+  url: {{baseUrl}}/admin/ticket-types/{{myTicketTypeId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "{{demoTicketName}}",
+    "price_multiplier": 0.75,
+    "active": false
+  }
+}
+
+tests {
+  test("ticket type updated (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the type is not active anymore", function () {
+    expect(res.body.active).to.be.false;
+  });
+}
+
+docs {
+  Run request 13 first. An inactive type does not appear in GET /ticket-types anymore
+  (customers cannot book it: booking with it is refused, 409).
+  The tickets already sold keep the price they were paid.
+}

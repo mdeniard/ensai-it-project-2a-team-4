@@ -1,0 +1,36 @@
+meta {
+  name: 4 - Upcoming screenings of this movie
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/screenings/?movie_id={{movieId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  movie_id: {{movieId}}
+}
+
+vars:pre-request {
+  movieId: 1
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.length > 0) {
+    // The first upcoming screening is the one we book in the next request
+    bru.setEnvVar("screeningId", res.body[0].id);
+    bru.setEnvVar("basePrice", res.body[0].base_price);
+  }
+}
+
+tests {
+  test("screenings listed (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("at least one upcoming screening", function () {
+    expect(res.body.length).to.be.above(0);
+  });
+}

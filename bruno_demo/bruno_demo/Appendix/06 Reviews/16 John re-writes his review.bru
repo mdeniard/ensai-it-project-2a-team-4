@@ -1,0 +1,48 @@
+meta {
+  name: 16 - John re-writes his review
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/reviews/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("reviewMovieId")) {
+    bru.setEnvVar("reviewMovieId", 4);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{reviewMovieId}},
+    "rating": 8,
+    "comment": "Back after the moderation!"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("johnReviewId", res.body.id);
+  }
+}
+
+tests {
+  test("review created again (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+}
+
+docs {
+  After the moderation of request 15, John can write his review again:
+  he saw the movie, and he has no review of it anymore.
+  Runs with request 15 as a pair (the customer token comes from the login
+  at the top of this folder).
+}

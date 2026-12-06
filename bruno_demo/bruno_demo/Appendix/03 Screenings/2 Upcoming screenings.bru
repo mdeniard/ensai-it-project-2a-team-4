@@ -1,0 +1,29 @@
+meta {
+  name: 2 - Upcoming screenings
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/screenings/
+  body: none
+  auth: none
+}
+
+tests {
+  test("screenings listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("sorted by start time", function () {
+    for (let i = 1; i < res.body.length; i++) {
+      expect(res.body[i].start_time >= res.body[i - 1].start_time).to.be.true;
+    }
+  });
+}
+
+docs {
+  The public schedule: all the upcoming screenings (at most 50, sorted by start time).
+  Screenings that already started are never shown (request 6).
+  The seed data has a screening in every room every day until Dec 31st 2026.
+}

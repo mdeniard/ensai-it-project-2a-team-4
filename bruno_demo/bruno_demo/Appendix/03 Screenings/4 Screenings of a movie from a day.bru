@@ -1,0 +1,41 @@
+meta {
+  name: 4 - Screenings of a movie from a day
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/screenings/?movie_id={{movieId}}&day={{demoDayTomorrow}}
+  body: none
+  auth: none
+}
+
+params:query {
+  movie_id: {{movieId}}
+  day: {{demoDayTomorrow}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("movieId")) {
+    bru.setEnvVar("movieId", 8);
+  }
+  const d = new Date(Date.now() + 24 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  bru.setEnvVar("demoDayTomorrow", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+}
+
+tests {
+  test("screenings listed (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+  test("only screenings of the movie asked", function () {
+    expect(res.body.every((s) => s.movie_id === Number(bru.getEnvVar("movieId")))).to.be.true;
+  });
+}
+
+docs {
+  The two filters can be combined: only the screenings of the movie on the day.
+  In the seed data Godzilla (id 8) is shown every day at 14:00 in room 1
+  (from Nov 3rd on, its release date).
+}
