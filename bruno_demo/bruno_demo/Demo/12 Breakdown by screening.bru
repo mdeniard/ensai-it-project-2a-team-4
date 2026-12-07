@@ -1,0 +1,64 @@
+meta {
+  name: 12 - Breakdown by screening
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/{{importedMovieId}}/details?start_from={{demoAccStart}}&end_at={{demoAccEnd}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: {{demoAccStart}}
+  end_at: {{demoAccEnd}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("importedMovieId")) {
+    bru.setEnvVar("importedMovieId", 8);
+  }
+  // Only the reservations made between the two dates are counted, so the
+  // period must contain the moment when John booked (today). If the admin
+  // part of the demo was skipped, fall back to the period of 07 Accounting
+  // request 3 (the seed tickets of Godzilla, Nov 1 to Nov 5).
+  if (bru.getEnvVar("myScreeningId")) {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    bru.setEnvVar("demoAccStart", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T00:00:00`);
+    bru.setEnvVar("demoAccEnd", `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T00:00:00`);
+  } else {
+    bru.setEnvVar("demoAccStart", "2026-11-01T00:00:00");
+    bru.setEnvVar("demoAccEnd", "2026-11-05T00:00:00");
+  }
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("detailed accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("each row has a screening, tickets and revenue", function () {
+    expect(
+      res.body.every((r) => r.screening_id && r.tickets_sold !== undefined && r.revenue !== undefined)
+    ).to.be.true;
+  });
+  test("the ticket of request 8 is counted", function () {
+    expect(res.body.some((r) => r.tickets_sold > 0)).to.be.true;
+  });
+}
+
+docs {
+  The revenue and the number of tickets sold of each screening of the movie,
+  for the reservations made between the two dates. Here: the screening created
+  in request 4 appears with the 1 ticket that John booked in request 8
+  (revenue = base price x 0.8). If the admin part was skipped, the request
+  falls back to the seed data (Godzilla, Nov 1-5; see 07 Accounting request 3).
+}

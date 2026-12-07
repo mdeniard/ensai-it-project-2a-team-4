@@ -1,7 +1,7 @@
 meta {
-  name: 8 - Log in as admin
+  name: 1 - Log in as admin
   type: http
-  seq: 8
+  seq: 1
 }
 
 post {
@@ -25,8 +25,14 @@ tests {
   test("admin login ok (200)", function () {
     expect(res.status).to.equal(200);
   });
+  test("token received", function () {
+    expect(res.body.access_token).to.be.a("string");
+  });
 }
 
 docs {
-  Password is admin#26 (written %23 in the URL).
+  The demo starts on the administrator side: import a movie, create a screening,
+  check the accounting. Password is admin#26 (written %23 in the URL).
+  The token lasts 10 minutes: if a later admin request answers 401, run this
+  request again.
 }

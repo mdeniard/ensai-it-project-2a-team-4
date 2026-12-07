@@ -1,0 +1,48 @@
+meta {
+  name: 8 - Book at the ENSAI student price
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": {{screeningId}},
+    "ticket_type_id": 3
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("reservationId", res.body.id);
+  }
+}
+
+tests {
+  test("reservation created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("price paid = base price x 0.8 (ENSAI Student)", function () {
+    expect(Number(res.body.price_paid)).to.equal(
+      Math.round(Number(bru.getEnvVar("basePrice")) * 0.8 * 100) / 100
+    );
+  });
+}
+
+docs {
+  John books the screening of request 7 with an ENSAI Student ticket (id 3,
+  x0.8): the price paid = base price x 0.8, rounded to the cent, and stored
+  with the reservation, so a later change of prices does not change the
+  revenue of past sales.
+  ticket_type_id: 1 Normal (x1.0), 2 Child (x0.6), 3 ENSAI Student (x0.8),
+  4 ENSAI Staff (x0.9).
+}

@@ -1,0 +1,48 @@
+meta {
+  name: 3 - Import the movie
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin/movies/import/{{tmdbId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  // Fallback if request 2 was skipped: Dune Part Two
+  if (!bru.getEnvVar("tmdbId")) {
+    bru.setEnvVar("tmdbId", 693134);
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("importedMovieId", res.body.id);
+    bru.setEnvVar("importedMovieTitle", res.body.title);
+  }
+}
+
+tests {
+  test("imported (201) or already in the catalogue (409)", function () {
+    expect([201, 409]).to.include(res.status);
+  });
+  test("201: the movie got an id in our database", function () {
+    if (res.status === 201) {
+      expect(res.body.id).to.be.a("number");
+    }
+  });
+}
+
+docs {
+  Admin route: the movie is fetched from TMDB and saved in our database
+  (importedMovieId is used by the next requests). 201 the first time; if the
+  movie is already in the catalogue (a previous run of the demo) you get 409
+  and the rest of the demo runs with the fallback movie (Dune: Part Three,
+  id 1). To see the 201 again: Appendix 09 Reset, then re-run from request 1.
+}

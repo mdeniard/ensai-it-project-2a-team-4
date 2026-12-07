@@ -1,7 +1,7 @@
 meta {
-  name: 2 - Login user John
+  name: 14 - Login user John again
   type: http
-  seq: 2
+  seq: 14
 }
 
 post {
@@ -25,11 +25,10 @@ tests {
   test("login ok (200)", function () {
     expect(res.status).to.equal(200);
   });
-  test("token received", function () {
-    expect(res.body.access_token).to.be.a("string");
-  });
 }
 
 docs {
-  Password is john_johnson&26 (written %26 in the URL). The token lasts 10 minutes.
+  A fresh token for the last request: tokens last 10 minutes and the demo may
+  have taken longer than that. It also shows that John's account still works
+  after everything that happened.
 }

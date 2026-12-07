@@ -1,0 +1,42 @@
+meta {
+  name: 11 - Get the accounts of this movie
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/{{importedMovieId}}
+  body: none
+  auth: bearer
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("importedMovieId")) {
+    bru.setEnvVar("importedMovieId", 1);
+  }
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("it is the accounting of the movie of the demo", function () {
+    expect(res.body.movie_id).to.equal(Number(bru.getEnvVar("importedMovieId")));
+  });
+  test("the ticket booked in request 8 is already counted", function () {
+    expect(res.body.total_tickets).to.be.at.least(1);
+    expect(Number(res.body.total_revenue)).to.be.above(0);
+  });
+}
+
+docs {
+  Admin route: the total revenue and the total tickets sold of the movie,
+  over all its screenings. The ticket that John booked in request 8
+  (ENSAI Student, base price x 0.8) is already in the accounts: the revenue
+  is the price paid at booking time, saved at that moment.
+  If the admin token has expired (401), run request 1 again.
+}

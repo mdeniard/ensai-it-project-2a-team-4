@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
 from .AccountingController import admin_accounting_router
+from .AdminController import admin_tool_router
 from .MovieController import admin_movie_router, movie_router
 from .ReservationController import reservation_router
 from .ReviewController import admin_review_router, review_router
@@ -54,6 +55,8 @@ def run_app():
     app.include_router(ticket_type_router)
 
     app.include_router(admin_ticket_type_router)
+
+    app.include_router(admin_tool_router)
 
     @app.get("/", include_in_schema=False)
     async def redirect_to_docs():

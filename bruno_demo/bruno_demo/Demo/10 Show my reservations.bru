@@ -1,7 +1,7 @@
 meta {
-  name: 6 - Show my reservations
+  name: 10 - Show my reservations
   type: http
-  seq: 6
+  seq: 10
 }
 
 get {
@@ -19,7 +19,13 @@ tests {
     expect(res.status).to.equal(200);
   });
   test("the reservation we just booked is there", function () {
-    const ids = res.body.map(r => r.id);
+    const ids = res.body.map((r) => r.id);
     expect(ids).to.include(bru.getEnvVar("reservationId"));
   });
+}
+
+docs {
+  A customer only sees his own reservations (Appendix 05, request 7 shows
+  that Mary does not see the ones of John). The new ticket of request 8 is
+  there, next to the reservations of the seed data (all in the past).
 }

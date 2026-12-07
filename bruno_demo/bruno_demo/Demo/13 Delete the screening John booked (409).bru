@@ -1,0 +1,37 @@
+meta {
+  name: 13 - Delete the screening John booked (409)
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/admin/screenings/{{screeningId}}?confirm=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  confirm: true
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail explains: a ticket was sold for this screening", function () {
+    expect(res.body.detail).to.contain("already sold");
+  });
+}
+
+docs {
+  The administrator tries to delete the screening that John booked a ticket
+  for (request 8), with confirm=true to pass the confirmation. It is refused:
+  a screening with tickets sold cannot be deleted, otherwise the sales would
+  disappear from the accounting. Message: "1 ticket(s) already sold for this
+  screening, it cannot be deleted". Appendix 03 Screenings shows a successful
+  deletion (204) of a screening with no ticket sold.
+}

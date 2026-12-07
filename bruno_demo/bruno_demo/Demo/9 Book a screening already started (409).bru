@@ -1,0 +1,46 @@
+meta {
+  name: 9 - Book a screening already started (409)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // Right after a reset, screening 1 of the seed data has already started
+  // (the demo assumes a fresh database, see the README).
+  if (!bru.getEnvVar("pastScreeningId")) {
+    bru.setEnvVar("pastScreeningId", 1);
+  }
+}
+
+body:json {
+  {
+    "screening_id": {{pastScreeningId}},
+    "ticket_type_id": 1
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the screening already started", function () {
+    expect(res.body.detail).to.contain("already started");
+  });
+}
+
+docs {
+  A screening that already started cannot be booked: it is not even shown in
+  the public schedule (request 7), but booking it by id is still refused.
+  pastScreeningId is the id of a past screening of the seed data (1 right
+  after a reset); it is also collected by 05 Reservations & tickets, request 6.
+}

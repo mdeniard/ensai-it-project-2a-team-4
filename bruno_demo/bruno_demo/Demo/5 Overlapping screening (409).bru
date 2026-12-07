@@ -1,0 +1,59 @@
+meta {
+  name: 5 - Overlapping screening (409)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/admin/screenings/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  if (!bru.getEnvVar("importedMovieId")) {
+    bru.setEnvVar("importedMovieId", 1);
+  }
+  // Target the exact slot of the screening created in request 4 (same room,
+  // same start time). If request 4 was not run, fall back to a slot that
+  // collides with the seed data: room 1 is booked every day from 14:00.
+  if (bru.getEnvVar("demoScreeningRoomId") && bru.getEnvVar("demoScreeningStart")) {
+    bru.setEnvVar("demoOverlapRoomId", bru.getEnvVar("demoScreeningRoomId"));
+    bru.setEnvVar("demoOverlapStart", bru.getEnvVar("demoScreeningStart"));
+  } else {
+    bru.setEnvVar("demoOverlapRoomId", "1");
+    const d = new Date(Date.now() + 24 * 3600 * 1000);
+    const pad = (n) => String(n).padStart(2, "0");
+    bru.setEnvVar("demoOverlapStart", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T14:30:00`);
+  }
+}
+
+body:json {
+  {
+    "movie_id": {{importedMovieId}},
+    "room_id": {{demoOverlapRoomId}},
+    "start_time": "{{demoOverlapStart}}",
+    "base_price": 9.5
+  }
+}
+
+tests {
+  test("refused with a 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("the detail says the room is already booked", function () {
+    expect(res.body.detail).to.contain("already booked");
+  });
+}
+
+docs {
+  A room cannot be booked twice on the same time slot: the screening of
+  request 4 occupies the slot, so this second screening (same room, same
+  start time) is refused. The check is on the room, not on the movie: the
+  service computes the end time (start + duration + 20 minutes) and refuses
+  any overlap with an existing screening of the room.
+}

@@ -10,30 +10,34 @@ This Bruno collection contains the live API demo in two parts:
 ## Before the demo
 
 1. Start the application: `pdm start` (the API is then on <http://localhost:8000>)
-2. Reset the database so that the screenings are in the future:
+2. Reset the database so that the screenings are in the future: run
+   `Appendix/09 Reset` (requests 1-2) in Bruno, or in a terminal:
    `pdm run python -m src.App.Reset_database` (type `yes`)
-3. Make sure `TMDB_API_KEY` is in your `.env` (needed by Demo 9-10)
+3. Make sure `TMDB_API_KEY` is in your `.env` (needed by Demo 2-3)
 4. In Bruno: open this folder as a collection and select the **local** environment
 
 ## Part 1 - the Demo (oral defense)
 
 Right-click the **Demo** folder > **Run** (random order must be OFF).
-The 12 requests run in the order of their number:
+The 15 requests run in the order of their number:
 
-| # | Request            | What it shows |
-|---|--------------------|---------------|
-| 1 | Register a user    | `POST /users/` (201) |
-| 2 | Login John         | JWT authentication (the token lasts 10 minutes) |
-| 3 | List movies        | the catalogue (`GET /movies/`) |
-| 4 | Upcoming screenings | filter by movie (`GET /screenings/?movie_id`) |
-| 5 | Book a session     | `POST /reservations/` (price paid = base price x ticket type) |
-| 6 | Show reservations  | `GET /reservations/me` |
-| 7 | Write a review     | `POST /reviews/` - a review is only possible for a movie that is over (John saw Godzilla in the seed data); 201 the first time, 409 on a re-run |
-| 8 | Login admin        | a second token, for the admin routes |
-| 9 | Search TMDB        | `GET /admin/movies/search` (needs TMDB_API_KEY) |
-| 10 | Import movie       | `POST /admin/movies/import/{tmdb_id}` (201 the first time, 409 after) |
-| 11 | Create a screening | `POST /admin/screenings/` - the end time is computed by the server (start + duration + 20 min) |
-| 12 | Get the accounts   | `GET /admin/accounting/movies/{id}` - the ticket booked in step 5 is already counted |
+| # | Request                      | What it shows |
+|---|------------------------------|---------------|
+| 1 | Login admin                  | the admin part of the demo starts (the token lasts 10 minutes) |
+| 2 | Search a movie on TMDB       | `GET /admin/movies/search` - "dune part two", 2024 (needs TMDB_API_KEY) |
+| 3 | Import the movie             | `POST /admin/movies/import/{tmdb_id}` - the movie gets an id in our database (201 the first time, 409 after) |
+| 4 | Create a screening           | `POST /admin/screenings/` - the end time is computed by the server (start + duration + 20 min), random room and day |
+| 5 | Overlapping screening (409)  | the same room is booked twice on the same slot: 409 |
+| 6 | Login user John              | the customer part of the demo starts |
+| 7 | Upcoming screenings          | the public schedule of the movie (`GET /screenings/?movie_id`) |
+| 8 | Book at the ENSAI student price | `POST /reservations/` with ticket type 3 (price paid = base price x 0.8) |
+| 9 | Screening already started    | booking a past screening by id: 409 |
+| 10 | Show my reservations         | `GET /reservations/me` - the new ticket is there |
+| 11 | Get the accounts             | `GET /admin/accounting/movies/{id}` - John's ticket is already counted |
+| 12 | Breakdown by screening       | `GET /admin/accounting/movies/{id}/details` - one row per screening, John's ticket appears |
+| 13 | Delete the screening John booked | `DELETE /admin/screenings/{id}?confirm=true` - 409: a screening with a sold ticket cannot be deleted (the sales stay in the accounting) |
+| 14 | Login user John again        | a fresh token for the last request (the demo may have taken more than 10 minutes) |
+| 15 | Admin route as a customer    | John (a customer) calls an admin route: 403 "Admin privileges required" |
 
 ## Part 2 - the Appendix (questions and answers)
 
@@ -58,12 +62,13 @@ state (the requests otherwise fall back to the seed ids, valid right after a res
 | `06 Reviews` | the reviews of a movie, my review (delete, write back), one review per movie (409), rating out of range (422), the throwaway customer who reviews a movie not seen (409), the moderation pair (admin deletes, John re-writes) |
 | `07 Accounting` | revenue by movie, per screening, by period (one movie, several movies, all the movies) + the 400/404 cases |
 | `08 Security` | the authentication ladder: 401 (no token, wrong password, unknown user), 403 (fake token, customer on an admin route) |
+| `09 Reset` | the database reset (admin endpoint `POST /admin/reset`): erases all the data and restores the seed state |
 
 ### Question → where to look
 
 | Question of the jury | Where to look |
 |----------------------|---------------|
-| "How do you protect the routes?" | `08 Security` (401/403) and Demo 2 (the JWT) |
+| "How do you protect the routes?" | `08 Security` (401/403), Demo 15 (a customer on an admin route) and Demo 1-6 (the JWT) |
 | "What can a customer do?" | `01 Users` (profile), `05 Reservations & tickets` (booking), `06 Reviews` |
 | "Show me the public data" | `02 Movies` request 2, `03 Screenings` requests 2-6, `04 Rooms` requests 2-5, `05` request 11, `06` request 3 |
 | "How does the review system work?" | `06 Reviews`: 5-6 (delete a review, write it back), 7 (twice = 409), 12 (movie not seen = 409), 15-16 (moderation) |
@@ -74,11 +79,15 @@ state (the requests otherwise fall back to the seed ids, valid right after a res
 | "Can Mary read the reservations of John?" | `05` request 7: no, 404 (a customer only sees his own reservations) |
 | "Show me the accounting" | `07 Accounting`: the seed data has 4 tickets of Godzilla reserved in early November (29.20 euros) |
 | "How do you handle the errors?" | the error cases are in each category (404, 409, 400, 422) and in `08 Security` (401, 403): run a folder, every test is green = every error is handled |
+| "Can you start from a clean state?" | `09 Reset`: login admin (1), reset the database (2) - everything is back to the seed state, then re-run the logins |
 
 ### Notes
 
 - Every folder logs in by itself (the first request(s)): `01` (John + admin), `02`, `03`,
   `04` and `07` (admin), `05` (John + admin + Mary), `06` (John + admin), `08` (admin + John).
+  `09 Reset` logs in as admin (request 1) then resets the database (request 2):
+  it erases all the data and restores the seed state - use it between two runs
+  of the demo.
 - `01` (the lifecycle user), `02` (the movie), `03` (the screening), `04` (the room) and
   `05` (the ticket type) create their own data and delete it at the end of the folder,
   or use a unique value each run: they can be run any number of times.

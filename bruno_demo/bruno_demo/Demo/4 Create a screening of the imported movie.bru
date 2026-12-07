@@ -1,7 +1,7 @@
 meta {
-  name: 11 - Create a new screening of this movie
+  name: 4 - Create a screening of the imported movie
   type: http
-  seq: 11
+  seq: 4
 }
 
 post {
@@ -14,11 +14,11 @@ auth:bearer {
   token: {{adminToken}}
 }
 
-vars:pre-request {
-  movieId: 1
-}
-
 script:pre-request {
+  if (!bru.getEnvVar("importedMovieId")) {
+    // Fallback if request 3 was skipped: Dune: Part Three (id 1 in the seed data)
+    bru.setEnvVar("importedMovieId", 1);
+  }
   // The day (in the next two weeks) and the room are picked at random,
   // on the 23:30 slot that is never used in the seed data.
   const offset = 1 + Math.floor(Math.random() * 13);
@@ -30,7 +30,7 @@ script:pre-request {
 
 body:json {
   {
-    "movie_id": {{movieId}},
+    "movie_id": {{importedMovieId}},
     "room_id": {{demoScreeningRoomId}},
     "start_time": "{{demoScreeningStart}}",
     "base_price": 12.5
@@ -53,11 +53,10 @@ tests {
 }
 
 docs {
-  The administrator schedules a new screening of the movie of this demo (Dune: Part Three,
-  id 1 in the seed data). The end time is computed by the server:
-  start time + duration of the movie + 20 minutes.
-  A start time without time zone is read as Paris time.
-  Refused (409) if the screening starts in the past or if the room is already booked on this
-  time slot: if a 409 happens (another run of the demo picked the same room and day), run it again.
-  The screening stays in the database after the demo (03 Screenings shows how to delete it).
+  The administrator schedules the first screening of the imported movie, in a
+  random room and day, on the 23:30 slot that the seed data never uses.
+  The end time is computed by the server: start time + duration of the movie
+  + 20 minutes. A start time without time zone is read as Paris time.
+  If a 409 happens (a previous run of the demo left a screening in the same
+  slot), run it again or reset the database (Appendix 09 Reset).
 }
