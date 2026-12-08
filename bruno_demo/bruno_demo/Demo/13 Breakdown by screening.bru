@@ -1,0 +1,63 @@
+meta {
+  name: 13 - Breakdown by screening
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/admin/accounting/movies/{{demoBreakdownMovieId}}/details?start_from={{demoAccStart}}&end_at={{demoAccEnd}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  start_from: {{demoAccStart}}
+  end_at: {{demoAccEnd}}
+}
+
+script:pre-request {
+  // The breakdown of the movie of the demo would show a single screening (the one
+  // created in request 4). To show a richer view, this request targets Dune: Part
+  // Three (movie id 1), the release of Dec 15th: 17 screenings, 4 of them with
+  // advance tickets already sold (reserved Dec 6th-8th in the seed data).
+  bru.setEnvVar("demoBreakdownMovieId", 1);
+  bru.setEnvVar("demoAccStart", "2026-12-01T00:00:00");
+  bru.setEnvVar("demoAccEnd", "2026-12-09T00:00:00");
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("detailed accounting returned (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+  test("each row has a screening, tickets and revenue", function () {
+    expect(
+      res.body.every((r) => r.screening_id && r.tickets_sold !== undefined && r.revenue !== undefined)
+    ).to.be.true;
+  });
+  test("one row per screening, even without any ticket", function () {
+    // Dune: Part Three is screened every day from Dec 15th to Dec 31st: 17 screenings.
+    expect(res.body.length).to.be.at.least(17);
+  });
+  test("the 4 advance tickets are counted (26.40 euros)", function () {
+    const sold = res.body.reduce((n, r) => n + r.tickets_sold, 0);
+    const revenue = res.body.reduce((n, r) => n + Number(r.revenue), 0);
+    expect(sold).to.equal(4);
+    expect(revenue).to.be.closeTo(26.4, 0.05);
+  });
+}
+
+docs {
+  The revenue and the number of tickets sold of each screening of the movie,
+  for the reservations made between the two dates. The screenings without any
+  reservation in this period are also returned, with 0 ticket and 0 revenue.
+  This request targets Dune: Part Three (movie id 1), the release of Dec 15th:
+  17 screenings are returned, and 4 of them show the advance tickets that were
+  already sold in the seed data (reserved Dec 6th-8th, 26.40 euros in total).
+  The ticket that John booked in request 8 is on the movie of the demo, shown
+  in the totals of request 12.
+}

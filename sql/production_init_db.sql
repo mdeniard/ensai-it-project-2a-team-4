@@ -296,6 +296,52 @@ WHERE NOT EXISTS (
       AND re.reserved_at  = v.reserved_at
 );
 
+-- Reservations around the demo date (9 December 2026): bookings made before the demo day,
+-- for screenings before and after it, so that a period accounting around the demo
+-- shows revenue (the other seed bookings are in October and early November).
+-- The 4 last tickets are advance bookings for Dune: Part Three, the release of
+-- Dec 15th (the breakdown by screening of request 12 of the Demo targets this movie).
+INSERT INTO reservations (customer_id, screening_id, ticket_type_id, reserved_at, price_paid)
+SELECT u.id,
+       s.id,
+       tt.id,
+       v.reserved_at,
+       ROUND(s.base_price * tt.price_multiplier, 2)
+FROM (VALUES
+    -- username, room_number, tmdb_id, day offset from Dec 9th, time (Paris), ticket type, reserved_at
+    ('john',  1, 1381071, -4, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-12-03 09:30:00+01'),  -- Godzilla, Dec 5
+    ('mary',  2, 1381071, -4, TIME '19:30', 'ENSAI Student', TIMESTAMPTZ '2026-12-04 10:15:00+01'),  -- Godzilla, Dec 5
+    ('mary',  3, 1300968, -3, TIME '10:30', 'Normal',        TIMESTAMPTZ '2026-12-05 11:00:00+01'),  -- The Hunger Games, Dec 6
+    ('john',  5, 1255833, -3, TIME '16:00', 'Child',         TIMESTAMPTZ '2026-12-05 16:45:00+01'),  -- Whalefall, Dec 6
+    ('mary',  4, 1437925, -2, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-12-06 12:30:00+01'),  -- Moulin, Dec 7
+    ('john',  1, 1255833, -2, TIME '20:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-12-06 18:20:00+01'),  -- Whalefall, Dec 7
+    ('mary',  6, 1263337, -1, TIME '15:00', 'Child',         TIMESTAMPTZ '2026-12-07 09:00:00+01'),  -- Heart of the Beast, Dec 8
+    ('john',  2, 1507877, -1, TIME '14:00', 'ENSAI Student', TIMESTAMPTZ '2026-12-07 14:25:00+01'),  -- Another Day, Dec 8
+
+    ('john',  1, 1381071,  1, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-12-08 10:00:00+01'),  -- Godzilla, Dec 10
+    ('mary',  3, 1507877,  2, TIME '20:30', 'Normal',        TIMESTAMPTZ '2026-12-08 11:30:00+01'),  -- Another Day, Dec 11
+    ('john',  5, 1263337,  4, TIME '21:15', 'ENSAI Student', TIMESTAMPTZ '2026-12-08 15:45:00+01'),  -- Heart of the Beast, Dec 13
+    ('mary',  4, 1567605,  5, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-12-08 17:10:00+01'),  -- Ebenezer, Dec 14
+    ('john',  1, 1170608,  6, TIME '10:30', 'Normal',        TIMESTAMPTZ '2026-12-06 15:00:00+01'),  -- Dune: Part Three, Dec 15
+    ('mary',  1, 1170608,  7, TIME '10:30', 'ENSAI Student', TIMESTAMPTZ '2026-12-07 18:40:00+01'),  -- Dune: Part Three, Dec 16
+    ('john',  1, 1170608,  8, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-12-08 09:15:00+01'),  -- Dune: Part Three, Dec 17
+    ('mary',  1, 1170608,  9, TIME '10:30', 'ENSAI Staff',   TIMESTAMPTZ '2026-12-08 11:45:00+01')   -- Dune: Part Three, Dec 18
+) AS v(username, room_number, tmdb_id, day_offset, local_time, ticket_type, reserved_at)
+JOIN users        u  ON u.username    = v.username
+JOIN ticket_types tt ON tt.name       = v.ticket_type
+JOIN rooms        r  ON r.room_number = v.room_number
+JOIN movies       m  ON m.tmdb_id     = v.tmdb_id
+JOIN screenings   s  ON s.room_id  = r.id
+                    AND s.movie_id = m.id
+                    AND s.start_time = ((DATE '2026-12-09' + v.day_offset) + v.local_time) AT TIME ZONE 'Europe/Paris'
+WHERE NOT EXISTS (
+    SELECT 1 FROM reservations re
+    WHERE re.customer_id  = u.id
+      AND re.screening_id = s.id
+      AND re.ticket_type_id = tt.id
+      AND re.reserved_at  = v.reserved_at
+);
+
 -- Reviews --------------------------------
 CREATE TABLE IF NOT EXISTS reviews (
     id          SERIAL PRIMARY KEY,

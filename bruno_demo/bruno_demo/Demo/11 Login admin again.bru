@@ -1,0 +1,37 @@
+meta {
+  name: 11 - Login admin again
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/users/jwt?username=admin&password=admin%2326
+  body: none
+  auth: none
+}
+
+params:query {
+  username: admin
+  password: admin%2326
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("adminToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("admin login ok (200)", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("token received", function () {
+    expect(res.body.access_token).to.be.a("string");
+  });
+}
+
+docs {
+  A fresh administrator token before the accounting part: tokens last 10
+  minutes and the demo may have taken longer than that since request 1.
+  It overwrites adminToken, which requests 12 to 14 will use.
+}

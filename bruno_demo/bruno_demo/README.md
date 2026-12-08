@@ -19,7 +19,7 @@ This Bruno collection contains the live API demo in two parts:
 ## Part 1 - the Demo (oral defense)
 
 Right-click the **Demo** folder > **Run** (random order must be OFF).
-The 15 requests run in the order of their number:
+The 16 requests run in the order of their number:
 
 | # | Request                      | What it shows |
 |---|------------------------------|---------------|
@@ -33,11 +33,12 @@ The 15 requests run in the order of their number:
 | 8 | Book at the ENSAI student price | `POST /reservations/` with ticket type 3 (price paid = base price x 0.8) |
 | 9 | Screening already started    | booking a past screening by id: 409 |
 | 10 | Show my reservations         | `GET /reservations/me` - the new ticket is there |
-| 11 | Get the accounts             | `GET /admin/accounting/movies/{id}` - John's ticket is already counted |
-| 12 | Breakdown by screening       | `GET /admin/accounting/movies/{id}/details` - one row per screening, John's ticket appears |
-| 13 | Delete the screening John booked | `DELETE /admin/screenings/{id}?confirm=true` - 409: a screening with a sold ticket cannot be deleted (the sales stay in the accounting) |
-| 14 | Login user John again        | a fresh token for the last request (the demo may have taken more than 10 minutes) |
-| 15 | Admin route as a customer    | John (a customer) calls an admin route: 403 "Admin privileges required" |
+| 11 | Login admin again            | a fresh admin token for the accounting part (the one of request 1 may have expired: tokens last 10 minutes) |
+| 12 | Get the accounts             | `GET /admin/accounting/movies/{id}` - John's ticket is already counted |
+| 13 | Breakdown by screening       | `GET /admin/accounting/movies/{id}/details` on Dune: Part Three (the Dec 15 release): 17 screenings, 4 with advance tickets already sold (26.40 euros) |
+| 14 | Delete the screening John booked | `DELETE /admin/screenings/{id}?confirm=true` - 409: a screening with a sold ticket cannot be deleted (the sales stay in the accounting) |
+| 15 | Login user John again        | a fresh token for the last request (the demo may have taken more than 10 minutes) |
+| 16 | Admin route as a customer    | John (a customer) calls an admin route: 403 "Admin privileges required" |
 
 ## Part 2 - the Appendix (questions and answers)
 
@@ -68,7 +69,7 @@ state (the requests otherwise fall back to the seed ids, valid right after a res
 
 | Question of the jury | Where to look |
 |----------------------|---------------|
-| "How do you protect the routes?" | `08 Security` (401/403), Demo 15 (a customer on an admin route) and Demo 1-6 (the JWT) |
+| "How do you protect the routes?" | `08 Security` (401/403), Demo 16 (a customer on an admin route) and Demo 1-6 (the JWT) |
 | "What can a customer do?" | `01 Users` (profile), `05 Reservations & tickets` (booking), `06 Reviews` |
 | "Show me the public data" | `02 Movies` request 2, `03 Screenings` requests 2-6, `04 Rooms` requests 2-5, `05` request 11, `06` request 3 |
 | "How does the review system work?" | `06 Reviews`: 5-6 (delete a review, write it back), 7 (twice = 409), 12 (movie not seen = 409), 15-16 (moderation) |
@@ -77,7 +78,7 @@ state (the requests otherwise fall back to the seed ids, valid right after a res
 | "What can an administrator do?" | `02` (catalog), `03` (screenings), `04` (rooms), `05` (ticket types), `06` requests 15-16 (moderation), `07` (accounting) |
 | "How do you book a ticket?" | `05 Reservations & tickets` request 4 (a Child ticket: price = base price x 0.6, computed and stored) |
 | "Can Mary read the reservations of John?" | `05` request 7: no, 404 (a customer only sees his own reservations) |
-| "Show me the accounting" | `07 Accounting`: the seed data has 4 tickets of Godzilla reserved in early November (29.20 euros) |
+| "Show me the accounting" | `07 Accounting`: the seed data has 4 tickets of Godzilla reserved in early November (29.20 euros) and 16 tickets reserved Dec 3-8 for screenings before and after Dec 9 (116.20 euros - ask for the period Dec 1 to Dec 9) |
 | "How do you handle the errors?" | the error cases are in each category (404, 409, 400, 422) and in `08 Security` (401, 403): run a folder, every test is green = every error is handled |
 | "Can you start from a clean state?" | `09 Reset`: login admin (1), reset the database (2) - everything is back to the seed state, then re-run the logins |
 
