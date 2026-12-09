@@ -1,5 +1,5 @@
 meta {
-  name: 7 - Mary reads a reservation of John (404)
+  name: 7 - jury_guest reads a reservation of jury_ensai (404)
   type: http
   seq: 7
 }
@@ -11,11 +11,11 @@ get {
 }
 
 auth:bearer {
-  token: {{maryToken}}
+  token: {{guestToken}}
 }
 
 script:pre-request {
-  // Fallback if 00 Setup was not run: John's first reservation in the seed data
+  // Fallback if 00 Setup was not run: jury_ensai's first reservation in the seed data
   if (!bru.getEnvVar("seedReservationId")) {
     bru.setEnvVar("seedReservationId", 1);
   }
@@ -29,6 +29,6 @@ tests {
 
 docs {
   Run requests 1 and 3 first. A customer only sees his own reservations:
-  the reservations of John are answered as not found for Mary (404, not 403,
+  the reservations of jury_ensai are answered as not found for jury_guest (404, not 403,
   so that the existence of a reservation is not leaked).
 }

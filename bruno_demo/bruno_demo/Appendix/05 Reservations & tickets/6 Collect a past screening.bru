@@ -15,7 +15,7 @@ auth:bearer {
 }
 
 script:pre-request {
-  // Fallback if 00 Setup was not run: John's first reservation in the seed data
+  // Fallback if 00 Setup was not run: jury_ensai's first reservation in the seed data
   if (!bru.getEnvVar("seedReservationId")) {
     bru.setEnvVar("seedReservationId", 1);
   }
@@ -37,7 +37,7 @@ tests {
 }
 
 docs {
-  Stores pastScreeningId. In the seed data, all the reservations of John are in
+  Stores pastScreeningId. In the seed data, all the reservations of jury_ensai are in
   the past (October and November 2026), so this screening has already started.
   Request 10 tries to book it.
 }

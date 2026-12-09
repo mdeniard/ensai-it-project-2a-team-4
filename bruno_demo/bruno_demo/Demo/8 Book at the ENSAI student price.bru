@@ -17,7 +17,7 @@ auth:bearer {
 body:json {
   {
     "screening_id": {{screeningId}},
-    "ticket_type_id": 3
+    "ticket_type_id": 4
   }
 }
 
@@ -39,10 +39,10 @@ tests {
 }
 
 docs {
-  John books the screening of request 7 with an ENSAI Student ticket (id 3,
-  x0.8): the price paid = base price x 0.8, rounded to the cent, and stored
-  with the reservation, so a later change of prices does not change the
-  revenue of past sales.
+  jury_ensai books the screening of request 7 with an ENSAI Student ticket
+  (id 3, x0.8, the special price): the price paid = base price x 0.8, rounded
+  to the cent, and stored with the reservation, so a later change of prices
+  does not change the revenue of past sales.
   ticket_type_id: 1 Normal (x1.0), 2 Child (x0.6), 3 ENSAI Student (x0.8),
   4 ENSAI Staff (x0.9).
 }

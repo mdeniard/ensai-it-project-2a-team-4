@@ -73,10 +73,10 @@ CREATE TABLE IF NOT EXISTS users (
 INSERT INTO users (username, email, password_hash, salt, first_name, last_name, is_admin) VALUES
 -- admin password : admin#26
 ('admin', 'admin@cinema.fr', '82a3977792e4fe40ddb6c4d5a4ecde3dbdc0d35fbcae4d0d1ddcf2386b92b28a', '541bb1e7f6f12049da3370719618d5a4e870f93b77cee0c4bbfd1cd3b028782c5cdb7d5f411bf4ba1b6503503ffecbaddf6f8a6b69cfd27735ae38f2c619319c4f2d6e9dc8ec712032aa29dbbf8e8f08c7a79d911a792c16d21474bb6a5924227a09a7bdb0569951f2f19b1436e7f941db5ac648c319b021b6c44f495f21a29f', 'Admin', 'Admin', TRUE),
--- john password : john_johnson&26
-('john',   'john@example.com', '70db02744017929790964961873d51e58c26177fad30e10d21f57a998835848a', '63bc5656b9faa25ef42a299de3a97863d56bbaf9121aeb8382c58b411121623c7819ca7e99bdd0a0f019fa7d0f80abb3a879bd5411a6680daea5197507d3a8e95f688a6e0af83dfbe9aad6daab8d3e3a801f591934e55f4084ff22bdf909c0dc592c89ab6851f36f6a8d2679826c0793797cf93f6e4401dd1ecf5dd4af1b9bf3', 'John', 'Johnson', FALSE),
--- mary password : mary_smith&26
-('mary',   'mary@example.com', 'd9bee6e496a4f21a1a3527a758be41efc7bce350cd1d9875ae46ebdbea66e7d8', '87b678d506af8c688194f7f3c792954fde0ce82678642ed0626bef3f687cce936f892af708f1e71141e33ee6a42d1e9676d16a79e1fec01014a23cab77671d045f006c2f5a1bc65af8c81b01a1f4fca23d54cc4d6818ad9fcd302984b3c15b6e4811a726e255bb2478762d8797ca43b815e5ee8b3ca565b5536dd66578dcfb77', 'Mary', 'Smith', FALSE)
+-- jury_ensai password : jury_ensai&26
+('jury_ensai', 'jury_ensai@example.com', 'e5d5cc8c77710e7d48948413b3fcda57dac68dc70936e2d7742529126e1da022', '40ee6d422d93bbfc1c67d89a32e2b61eb98c0325c8d370ab5d676a1b4f28e0f8618cc8184ac0fdf4a6297957f47c2b001d1964fde962e69b0fa72d18bdccbd71fef628e4103cecea60b947430fd7212a0f8aa066d0e9f200add9536cf056ddf73bfded5c5de7582a75ffd17ac70cd5dd4fb771ad13260397f34a2906dbd02a67', 'Jury', 'ENSAI', FALSE),
+-- jury_guest password : jury_guest&26
+('jury_guest', 'jury_guest@example.com', '1ed24a073e76c04b61c9987c0f075b89a8500e7669840cba33c6be0e49702434', 'fead2c35c8c2edcf06c2e20fbb72d0ec5fda93364fbb98222f66733499da4c5acef252e765f3cb8197cd6c8591de02b30a0b73e8ff61ec9279f2ae3709001eb5603f1ce0b56d61d39e8a759c473fc0c4dab2dd2d8a04d4d31ca2eef40e8b3bc6ecb2951ecf4b7d093c2a43e4d40d8ee1603a4b96ddb461adf70e14666cb332b0', 'Jury', 'Guest', FALSE)
 ON CONFLICT (username) DO NOTHING;
 
 -- Rooms ----------------------------------
@@ -229,25 +229,25 @@ SELECT u.id,
        v.reserved_at,
        ROUND(s.base_price * tt.price_multiplier, 2)
 FROM (VALUES
-    ('john',  1, 1381071, 0, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-11-02 10:15:00+01'),  -- Godzilla
-    ('john',  1, 1381071, 0, TIME '14:00', 'Child',         TIMESTAMPTZ '2026-11-02 10:16:00+01'),  -- Godzilla
-    ('mary',  1, 1381071, 0, TIME '14:00', 'ENSAI Student', TIMESTAMPTZ '2026-11-03 18:40:00+01'),  -- Godzilla
-    ('mary',  2, 1381071, 0, TIME '19:30', 'Normal',        TIMESTAMPTZ '2026-11-03 18:42:00+01'),  -- Godzilla
+    ('jury_ensai',  1, 1381071, 0, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-11-02 10:15:00+01'),  -- Godzilla
+    ('jury_ensai',  1, 1381071, 0, TIME '14:00', 'Child',         TIMESTAMPTZ '2026-11-02 10:16:00+01'),  -- Godzilla
+    ('jury_guest',  1, 1381071, 0, TIME '14:00', 'ENSAI Student', TIMESTAMPTZ '2026-11-03 18:40:00+01'),  -- Godzilla
+    ('jury_guest',  2, 1381071, 0, TIME '19:30', 'Normal',        TIMESTAMPTZ '2026-11-03 18:42:00+01'),  -- Godzilla
 
-    ('john',  1, 1437925, 1, TIME '17:00', 'Normal',        TIMESTAMPTZ '2026-11-02 14:20:00+01'),  -- Moulin
-    ('mary',  3, 1437925, 1, TIME '15:00', 'Child',         TIMESTAMPTZ '2026-11-03 11:00:00+01'),  -- Moulin
-    ('john',  4, 1437925, 2, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-11-04 16:30:00+01'),  -- Moulin
+    ('jury_ensai',  1, 1437925, 1, TIME '17:00', 'Normal',        TIMESTAMPTZ '2026-11-02 14:20:00+01'),  -- Moulin
+    ('jury_guest',  3, 1437925, 1, TIME '15:00', 'Child',         TIMESTAMPTZ '2026-11-03 11:00:00+01'),  -- Moulin
+    ('jury_ensai',  4, 1437925, 2, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-11-04 16:30:00+01'),  -- Moulin
 
-    ('mary',  1, 1255833, 0, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-11-02 20:10:00+01'),  -- Whalefall
-    ('john',  3, 1255833, 1, TIME '18:00', 'ENSAI Student', TIMESTAMPTZ '2026-11-03 09:45:00+01'),  -- Whalefall
-    ('mary',  5, 1255833, 2, TIME '16:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-11-04 12:00:00+01'),  -- Whalefall
+    ('jury_guest',  1, 1255833, 0, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-11-02 20:10:00+01'),  -- Whalefall
+    ('jury_ensai',  3, 1255833, 1, TIME '18:00', 'ENSAI Student', TIMESTAMPTZ '2026-11-03 09:45:00+01'),  -- Whalefall
+    ('jury_guest',  5, 1255833, 2, TIME '16:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-11-04 12:00:00+01'),  -- Whalefall
 
-    ('john',  2, 1507877, 0, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-11-03 08:30:00+01'),  -- Another Day
-    ('mary',  3, 1507877, 3, TIME '20:30', 'Normal',        TIMESTAMPTZ '2026-11-04 19:15:00+01'),  -- Another Day
+    ('jury_ensai',  2, 1507877, 0, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-11-03 08:30:00+01'),  -- Another Day
+    ('jury_guest',  3, 1507877, 3, TIME '20:30', 'Normal',        TIMESTAMPTZ '2026-11-04 19:15:00+01'),  -- Another Day
 
-    ('john',  2, 1263337, 1, TIME '16:45', 'Child',         TIMESTAMPTZ '2026-11-02 15:00:00+01'),  -- Heart of the Beast
-    ('mary',  5, 1263337, 2, TIME '21:15', 'ENSAI Student', TIMESTAMPTZ '2026-11-03 21:00:00+01'),  -- Heart of the Beast
-    ('john',  6, 1263337, 3, TIME '15:00', 'Normal',        TIMESTAMPTZ '2026-11-04 10:10:00+01')   -- Heart of the Beast
+    ('jury_ensai',  2, 1263337, 1, TIME '16:45', 'Child',         TIMESTAMPTZ '2026-11-02 15:00:00+01'),  -- Heart of the Beast
+    ('jury_guest',  5, 1263337, 2, TIME '21:15', 'ENSAI Student', TIMESTAMPTZ '2026-11-03 21:00:00+01'),  -- Heart of the Beast
+    ('jury_ensai',  6, 1263337, 3, TIME '15:00', 'Normal',        TIMESTAMPTZ '2026-11-04 10:10:00+01')   -- Heart of the Beast
 ) AS v(username, room_number, tmdb_id, day_offset, local_time, ticket_type, reserved_at)
 JOIN users        u  ON u.username    = v.username
 JOIN ticket_types tt ON tt.name       = v.ticket_type
@@ -272,14 +272,14 @@ SELECT u.id,
        ROUND(s.base_price * tt.price_multiplier, 2)
 FROM (VALUES
     -- username, room_number, tmdb_id, day offset from Oct 29th, time (Paris), ticket type, reserved_at
-    ('john', 1, 1255833, 0, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-27 18:30:00+01'),  -- Whalefall
-    ('mary', 1, 1255833, 0, TIME '10:00', 'ENSAI Student', TIMESTAMPTZ '2026-10-27 19:05:00+01'),  -- Whalefall
-    ('john', 2, 1507877, 0, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-28 09:10:00+01'),  -- Another Day
-    ('mary', 3, 1263337, 0, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-10-28 12:40:00+01'),  -- Heart of the Beast
-    ('john', 4, 1437925, 1, TIME '10:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-10-28 20:15:00+01'),  -- Moulin
-    ('mary', 4, 1437925, 1, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-29 08:00:00+01'),  -- Moulin
-    ('mary', 6, 1507877, 1, TIME '10:00', 'ENSAI Student', TIMESTAMPTZ '2026-10-29 10:20:00+01'),  -- Another Day
-    ('john', 1, 1263337, 2, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-30 14:00:00+01')   -- Heart of the Beast
+    ('jury_ensai', 1, 1255833, 0, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-27 18:30:00+01'),  -- Whalefall
+    ('jury_guest', 1, 1255833, 0, TIME '10:00', 'ENSAI Student', TIMESTAMPTZ '2026-10-27 19:05:00+01'),  -- Whalefall
+    ('jury_ensai', 2, 1507877, 0, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-28 09:10:00+01'),  -- Another Day
+    ('jury_guest', 3, 1263337, 0, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-10-28 12:40:00+01'),  -- Heart of the Beast
+    ('jury_ensai', 4, 1437925, 1, TIME '10:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-10-28 20:15:00+01'),  -- Moulin
+    ('jury_guest', 4, 1437925, 1, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-29 08:00:00+01'),  -- Moulin
+    ('jury_guest', 6, 1507877, 1, TIME '10:00', 'ENSAI Student', TIMESTAMPTZ '2026-10-29 10:20:00+01'),  -- Another Day
+    ('jury_ensai', 1, 1263337, 2, TIME '10:00', 'Normal',        TIMESTAMPTZ '2026-10-30 14:00:00+01')   -- Heart of the Beast
 ) AS v(username, room_number, tmdb_id, day_offset, local_time, ticket_type, reserved_at)
 JOIN users        u  ON u.username    = v.username
 JOIN ticket_types tt ON tt.name       = v.ticket_type
@@ -309,23 +309,23 @@ SELECT u.id,
        ROUND(s.base_price * tt.price_multiplier, 2)
 FROM (VALUES
     -- username, room_number, tmdb_id, day offset from Dec 9th, time (Paris), ticket type, reserved_at
-    ('john',  1, 1381071, -4, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-12-03 09:30:00+01'),  -- Godzilla, Dec 5
-    ('mary',  2, 1381071, -4, TIME '19:30', 'ENSAI Student', TIMESTAMPTZ '2026-12-04 10:15:00+01'),  -- Godzilla, Dec 5
-    ('mary',  3, 1300968, -3, TIME '10:30', 'Normal',        TIMESTAMPTZ '2026-12-05 11:00:00+01'),  -- The Hunger Games, Dec 6
-    ('john',  5, 1255833, -3, TIME '16:00', 'Child',         TIMESTAMPTZ '2026-12-05 16:45:00+01'),  -- Whalefall, Dec 6
-    ('mary',  4, 1437925, -2, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-12-06 12:30:00+01'),  -- Moulin, Dec 7
-    ('john',  1, 1255833, -2, TIME '20:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-12-06 18:20:00+01'),  -- Whalefall, Dec 7
-    ('mary',  6, 1263337, -1, TIME '15:00', 'Child',         TIMESTAMPTZ '2026-12-07 09:00:00+01'),  -- Heart of the Beast, Dec 8
-    ('john',  2, 1507877, -1, TIME '14:00', 'ENSAI Student', TIMESTAMPTZ '2026-12-07 14:25:00+01'),  -- Another Day, Dec 8
+    ('jury_ensai',  1, 1381071, -4, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-12-03 09:30:00+01'),  -- Godzilla, Dec 5
+    ('jury_guest',  2, 1381071, -4, TIME '19:30', 'ENSAI Student', TIMESTAMPTZ '2026-12-04 10:15:00+01'),  -- Godzilla, Dec 5
+    ('jury_guest',  3, 1300968, -3, TIME '10:30', 'Normal',        TIMESTAMPTZ '2026-12-05 11:00:00+01'),  -- The Hunger Games, Dec 6
+    ('jury_ensai',  5, 1255833, -3, TIME '16:00', 'Child',         TIMESTAMPTZ '2026-12-05 16:45:00+01'),  -- Whalefall, Dec 6
+    ('jury_guest',  4, 1437925, -2, TIME '20:00', 'Normal',        TIMESTAMPTZ '2026-12-06 12:30:00+01'),  -- Moulin, Dec 7
+    ('jury_ensai',  1, 1255833, -2, TIME '20:00', 'ENSAI Staff',   TIMESTAMPTZ '2026-12-06 18:20:00+01'),  -- Whalefall, Dec 7
+    ('jury_guest',  6, 1263337, -1, TIME '15:00', 'Child',         TIMESTAMPTZ '2026-12-07 09:00:00+01'),  -- Heart of the Beast, Dec 8
+    ('jury_ensai',  2, 1507877, -1, TIME '14:00', 'ENSAI Student', TIMESTAMPTZ '2026-12-07 14:25:00+01'),  -- Another Day, Dec 8
 
-    ('john',  1, 1381071,  1, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-12-08 10:00:00+01'),  -- Godzilla, Dec 10
-    ('mary',  3, 1507877,  2, TIME '20:30', 'Normal',        TIMESTAMPTZ '2026-12-08 11:30:00+01'),  -- Another Day, Dec 11
-    ('john',  5, 1263337,  4, TIME '21:15', 'ENSAI Student', TIMESTAMPTZ '2026-12-08 15:45:00+01'),  -- Heart of the Beast, Dec 13
-    ('mary',  4, 1567605,  5, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-12-08 17:10:00+01'),  -- Ebenezer, Dec 14
-    ('john',  1, 1170608,  6, TIME '10:30', 'Normal',        TIMESTAMPTZ '2026-12-06 15:00:00+01'),  -- Dune: Part Three, Dec 15
-    ('mary',  1, 1170608,  7, TIME '10:30', 'ENSAI Student', TIMESTAMPTZ '2026-12-07 18:40:00+01'),  -- Dune: Part Three, Dec 16
-    ('john',  1, 1170608,  8, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-12-08 09:15:00+01'),  -- Dune: Part Three, Dec 17
-    ('mary',  1, 1170608,  9, TIME '10:30', 'ENSAI Staff',   TIMESTAMPTZ '2026-12-08 11:45:00+01')   -- Dune: Part Three, Dec 18
+    ('jury_ensai',  1, 1381071,  1, TIME '14:00', 'Normal',        TIMESTAMPTZ '2026-12-08 10:00:00+01'),  -- Godzilla, Dec 10
+    ('jury_guest',  3, 1507877,  2, TIME '20:30', 'Normal',        TIMESTAMPTZ '2026-12-08 11:30:00+01'),  -- Another Day, Dec 11
+    ('jury_ensai',  5, 1263337,  4, TIME '21:15', 'ENSAI Student', TIMESTAMPTZ '2026-12-08 15:45:00+01'),  -- Heart of the Beast, Dec 13
+    ('jury_guest',  4, 1567605,  5, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-12-08 17:10:00+01'),  -- Ebenezer, Dec 14
+    ('jury_ensai',  1, 1170608,  6, TIME '10:30', 'Normal',        TIMESTAMPTZ '2026-12-06 15:00:00+01'),  -- Dune: Part Three, Dec 15
+    ('jury_guest',  1, 1170608,  7, TIME '10:30', 'ENSAI Student', TIMESTAMPTZ '2026-12-07 18:40:00+01'),  -- Dune: Part Three, Dec 16
+    ('jury_ensai',  1, 1170608,  8, TIME '10:30', 'Child',         TIMESTAMPTZ '2026-12-08 09:15:00+01'),  -- Dune: Part Three, Dec 17
+    ('jury_guest',  1, 1170608,  9, TIME '10:30', 'ENSAI Staff',   TIMESTAMPTZ '2026-12-08 11:45:00+01')   -- Dune: Part Three, Dec 18
 ) AS v(username, room_number, tmdb_id, day_offset, local_time, ticket_type, reserved_at)
 JOIN users        u  ON u.username    = v.username
 JOIN ticket_types tt ON tt.name       = v.ticket_type
@@ -357,14 +357,14 @@ CREATE TABLE IF NOT EXISTS reviews (
 INSERT INTO reviews (customer_id, movie_id, rating, comment, created_at)
 SELECT u.id, m.id, v.rating, v.comment, v.created_at
 FROM (VALUES
-    ('john', 1255833, 8, 'Tense and moving, the dive scenes are stunning.',         TIMESTAMPTZ '2026-10-29 18:00:00+01'),  -- Whalefall
-    ('mary', 1255833, 6, 'A good survival thriller, but a bit too long.',           TIMESTAMPTZ '2026-10-30 09:30:00+01'),  -- Whalefall
-    ('john', 1507877, 7, 'A sincere and touching portrait.',                        TIMESTAMPTZ '2026-10-30 20:00:00+01'),  -- Another Day
-    ('mary', 1507877, 9, 'Great performance by the lead actress.',                  TIMESTAMPTZ '2026-11-01 11:00:00+01'),  -- Another Day
-    ('mary', 1263337, 7, 'A nice story between a soldier and his dog.',             TIMESTAMPTZ '2026-10-29 14:00:00+01'),  -- Heart of the Beast
-    ('john', 1263337, 6, NULL,                                                      TIMESTAMPTZ '2026-11-01 16:00:00+01'),  -- Heart of the Beast
-    ('john', 1437925, 8, 'Gripping and well acted, the interrogation is powerful.', TIMESTAMPTZ '2026-10-30 18:30:00+01'),  -- Moulin
-    ('mary', 1437925, 9, 'An important piece of French history, very well told.',   TIMESTAMPTZ '2026-10-31 10:00:00+01')   -- Moulin
+    ('jury_ensai', 1255833, 8, 'Tense and moving, the dive scenes are stunning.',         TIMESTAMPTZ '2026-10-29 18:00:00+01'),  -- Whalefall
+    ('jury_guest', 1255833, 6, 'A good survival thriller, but a bit too long.',           TIMESTAMPTZ '2026-10-30 09:30:00+01'),  -- Whalefall
+    ('jury_ensai', 1507877, 7, 'A sincere and touching portrait.',                        TIMESTAMPTZ '2026-10-30 20:00:00+01'),  -- Another Day
+    ('jury_guest', 1507877, 9, 'Great performance by the lead actress.',                  TIMESTAMPTZ '2026-11-01 11:00:00+01'),  -- Another Day
+    ('jury_guest', 1263337, 7, 'A nice story between a soldier and his dog.',             TIMESTAMPTZ '2026-10-29 14:00:00+01'),  -- Heart of the Beast
+    ('jury_ensai', 1263337, 6, NULL,                                                      TIMESTAMPTZ '2026-11-01 16:00:00+01'),  -- Heart of the Beast
+    ('jury_ensai', 1437925, 8, 'Gripping and well acted, the interrogation is powerful.', TIMESTAMPTZ '2026-10-30 18:30:00+01'),  -- Moulin
+    ('jury_guest', 1437925, 9, 'An important piece of French history, very well told.',   TIMESTAMPTZ '2026-10-31 10:00:00+01')   -- Moulin
 ) AS v(username, tmdb_id, rating, comment, created_at)
 JOIN users  u ON u.username = v.username
 JOIN movies m ON m.tmdb_id  = v.tmdb_id

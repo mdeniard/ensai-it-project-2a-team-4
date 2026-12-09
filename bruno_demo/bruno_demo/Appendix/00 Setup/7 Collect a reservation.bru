@@ -17,7 +17,7 @@ auth:bearer {
 script:post-response {
   if (res.status === 200 && res.body.length > 0) {
     bru.setEnvVar("seedReservationId", res.body[0].id);
-    bru.setEnvVar("johnId", res.body[0].customer_id);
+    bru.setEnvVar("ensaiId", res.body[0].customer_id);
   }
 }
 
@@ -25,12 +25,12 @@ tests {
   test("reservations listed (200)", function () {
     expect(res.status).to.equal(200);
   });
-  test("John has reservations in the seed data", function () {
+  test("jury_ensai has reservations in the seed data", function () {
     expect(res.body.length).to.be.above(0);
   });
 }
 
 docs {
-  Stores seedReservationId (one of John's seeded reservations) and johnId (John's database id).
-  Run request 1 (Login John) first.
+  Stores seedReservationId (one of jury_ensai's seeded reservations) and
+  ensaiId (jury_ensai's database id). Run request 1 (Login jury_ensai) first.
 }

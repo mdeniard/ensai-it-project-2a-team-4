@@ -1,5 +1,5 @@
 meta {
-  name: 16 - John re-writes his review
+  name: 16 - jury_ensai re-writes his review
   type: http
   seq: 16
 }
@@ -30,7 +30,7 @@ body:json {
 
 script:post-response {
   if (res.status === 201) {
-    bru.setEnvVar("johnReviewId", res.body.id);
+    bru.setEnvVar("ensaiReviewId", res.body.id);
   }
 }
 
@@ -41,7 +41,7 @@ tests {
 }
 
 docs {
-  After the moderation of request 15, John can write his review again:
+  After the moderation of request 15, jury_ensai can write his review again:
   he saw the movie, and he has no review of it anymore.
   Runs with request 15 as a pair (the customer token comes from the login
   at the top of this folder).

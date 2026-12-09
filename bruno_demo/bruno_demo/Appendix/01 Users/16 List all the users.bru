@@ -23,8 +23,8 @@ tests {
     expect(res.body.length).to.be.at.least(3);
     const names = res.body.map((u) => u.username);
     expect(names).to.include("admin");
-    expect(names).to.include("john");
-    expect(names).to.include("mary");
+    expect(names).to.include("jury_ensai");
+    expect(names).to.include("jury_guest");
   });
 }
 

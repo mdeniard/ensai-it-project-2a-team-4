@@ -1,18 +1,18 @@
 meta {
-  name: 1 - Login John
+  name: 1 - Login jury_ensai
   type: http
   seq: 1
 }
 
 post {
-  url: {{baseUrl}}/users/jwt?username=john&password=john_johnson%2626
+  url: {{baseUrl}}/users/jwt?username=jury_ensai&password=jury_ensai%2626
   body: none
   auth: none
 }
 
 params:query {
-  username: john
-  password: john_johnson%2626
+  username: jury_ensai
+  password: jury_ensai%2626
 }
 
 script:post-response {
@@ -29,5 +29,5 @@ tests {
 
 docs {
   Needed by the moderation pair at the end of this section (requests 10-11).
-  Password is john_johnson&26 (written %26 in the URL).
+  Password is jury_ensai&26 (written %26 in the URL).
 }

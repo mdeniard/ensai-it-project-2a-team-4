@@ -1,18 +1,18 @@
 meta {
-  name: 15 - Login user John again
+  name: 17 - Login jury_guest again
   type: http
-  seq: 15
+  seq: 17
 }
 
 post {
-  url: {{baseUrl}}/users/jwt?username=john&password=john_johnson%2626
+  url: {{baseUrl}}/users/jwt?username=jury_guest&password=jury_guest%2626
   body: none
   auth: none
 }
 
 params:query {
-  username: john
-  password: john_johnson%2626
+  username: jury_guest
+  password: jury_guest%2626
 }
 
 script:post-response {
@@ -29,6 +29,6 @@ tests {
 
 docs {
   A fresh token for the last request: tokens last 10 minutes and the demo may
-  have taken longer than that. It also shows that John's account still works
-  after everything that happened.
+  have taken longer than that. It also shows that jury_guest's account still
+  works after everything that happened.
 }

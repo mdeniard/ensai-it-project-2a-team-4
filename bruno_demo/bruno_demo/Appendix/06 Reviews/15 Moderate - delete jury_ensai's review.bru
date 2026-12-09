@@ -1,11 +1,11 @@
 meta {
-  name: 15 - Moderate - delete John's review
+  name: 15 - Moderate - delete jury_ensai's review
   type: http
   seq: 15
 }
 
 delete {
-  url: {{baseUrl}}/admin/reviews/{{johnReviewId}}?confirm=true
+  url: {{baseUrl}}/admin/reviews/{{ensaiReviewId}}?confirm=true
   body: none
   auth: bearer
 }
@@ -19,9 +19,9 @@ auth:bearer {
 }
 
 script:pre-request {
-  // John's review of Whalefall (id 1 in the seed data, or the one re-created by 02.5)
-  if (!bru.getEnvVar("johnReviewId")) {
-    bru.setEnvVar("johnReviewId", 1);
+  // jury_ensai's review of Whalefall (id 1 in the seed data, or the one re-created by 02.5)
+  if (!bru.getEnvVar("ensaiReviewId")) {
+    bru.setEnvVar("ensaiReviewId", 1);
   }
 }
 
@@ -33,6 +33,6 @@ tests {
 
 docs {
   An administrator can delete any review, whoever wrote it (moderation).
-  Run this request with request 16 as a pair: John re-writes his review just after,
+  Run this request with request 16 as a pair: jury_ensai re-writes his review just after,
   so the state of the seed data is restored.
 }

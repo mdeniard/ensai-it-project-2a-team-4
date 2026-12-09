@@ -1,18 +1,18 @@
 meta {
-  name: 6 - Login user John
+  name: 6 - Login jury_ensai
   type: http
   seq: 6
 }
 
 post {
-  url: {{baseUrl}}/users/jwt?username=john&password=john_johnson%2626
+  url: {{baseUrl}}/users/jwt?username=jury_ensai&password=jury_ensai%2626
   body: none
   auth: none
 }
 
 params:query {
-  username: john
-  password: john_johnson%2626
+  username: jury_ensai
+  password: jury_ensai%2626
 }
 
 script:post-response {
@@ -31,6 +31,6 @@ tests {
 }
 
 docs {
-  The customer part of the demo starts. Password is john_johnson&26
-  (written %26 in the URL). The token lasts 10 minutes.
+  The customer part of the demo starts with the first jury account.
+  Password is jury_ensai&26 (written %26 in the URL). The token lasts 10 minutes.
 }

@@ -15,7 +15,7 @@ auth:bearer {
 }
 
 script:pre-request {
-  // Fallback if 00 Setup was not run: John's first reservation in the seed data
+  // Fallback if 00 Setup was not run: jury_ensai's first reservation in the seed data
   if (!bru.getEnvVar("seedReservationId")) {
     bru.setEnvVar("seedReservationId", 1);
   }
@@ -25,9 +25,9 @@ tests {
   test("reservation found (200)", function () {
     expect(res.status).to.equal(200);
   });
-  test("it belongs to John", function () {
-    if (bru.getEnvVar("johnId")) {
-      expect(res.body.customer_id).to.equal(Number(bru.getEnvVar("johnId")));
+  test("it belongs to jury_ensai", function () {
+    if (bru.getEnvVar("ensaiId")) {
+      expect(res.body.customer_id).to.equal(Number(bru.getEnvVar("ensaiId")));
     }
   });
   test("the price paid is stored with the reservation", function () {

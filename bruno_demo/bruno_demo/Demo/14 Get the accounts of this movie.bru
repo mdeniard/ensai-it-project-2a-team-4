@@ -1,7 +1,7 @@
 meta {
-  name: 12 - Get the accounts of this movie
+  name: 14 - Get the accounts of this movie
   type: http
-  seq: 12
+  seq: 14
 }
 
 get {
@@ -27,16 +27,17 @@ tests {
   test("it is the accounting of the movie of the demo", function () {
     expect(res.body.movie_id).to.equal(Number(bru.getEnvVar("importedMovieId")));
   });
-  test("the ticket booked in request 8 is already counted", function () {
-    expect(res.body.total_tickets).to.be.at.least(1);
+  test("the two tickets booked by the jury are counted", function () {
+    expect(res.body.total_tickets).to.be.at.least(2);
     expect(Number(res.body.total_revenue)).to.be.above(0);
   });
 }
 
 docs {
   Admin route: the total revenue and the total tickets sold of the movie,
-  over all its screenings. The ticket that John booked in request 8
-  (ENSAI Student, base price x 0.8) is already in the accounts: the revenue
-  is the price paid at booking time, saved at that moment.
-  The adminToken used here is the one refreshed by request 11.
+  over all its screenings. The two tickets booked by the jury (requests 8
+  and 10: ENSAI Student at base price x 0.8, Normal at base price x 1.0) are
+  already in the accounts: the revenue is the price paid at booking time,
+  saved at that moment (10.00 + 12.50 = 22.50 euros).
+  The adminToken used here is the one refreshed by request 13.
 }

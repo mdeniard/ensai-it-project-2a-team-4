@@ -30,7 +30,7 @@ body:json {
 
 script:post-response {
   if (res.status === 201) {
-    bru.setEnvVar("johnReviewId", res.body.id);
+    bru.setEnvVar("ensaiReviewId", res.body.id);
   }
 }
 
@@ -44,9 +44,9 @@ tests {
 }
 
 docs {
-  Run request 5 first: John deletes his seeded review, so he can write it back (201).
+  Run request 5 first: jury_ensai deletes his seeded review, so he can write it back (201).
   A customer can only review a movie he has seen (a reservation for a screening
   that is already over), and only once per movie: if he tries to review it twice,
   the second time is refused (409).
-  Stores johnReviewId, used by the moderation request (15).
+  Stores ensaiReviewId, used by the moderation request (15).
 }

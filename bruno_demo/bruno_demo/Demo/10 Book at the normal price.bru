@@ -1,0 +1,48 @@
+meta {
+  name: 10 - Book at the normal price
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/reservations/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "screening_id": {{screeningId}},
+    "ticket_type_id": 1
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("reservationId", res.body.id);
+  }
+}
+
+tests {
+  test("reservation created (201)", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("price paid = base price x 1.0 (Normal)", function () {
+    expect(Number(res.body.price_paid)).to.equal(
+      Math.round(Number(bru.getEnvVar("basePrice")) * 100) / 100
+    );
+  });
+}
+
+docs {
+  jury_guest books the same screening (request 7) with a Normal ticket (id 1,
+  x1.0): the price paid = the base price, unchanged. Together with the ENSAI
+  Student ticket of request 8, the same screening is sold at two different
+  prices, and each price paid is stored with its reservation.
+  ticket_type_id: 1 Normal (x1.0), 2 Child (x0.6), 3 ENSAI Student (x0.8),
+  4 ENSAI Staff (x0.9).
+}
